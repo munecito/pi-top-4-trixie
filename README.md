@@ -72,6 +72,11 @@ on the desktop version.
 
 This is not an official pi-top project. pi-top's own software is at https://github.com/pi-top.
 
+## Who did what
+
+- [munecito](https://github.com/munecito): the ideas, the decisions and the testing on the pi-top.
+- [Claude](https://claude.com/claude-code), Anthropic's AI, working in Claude Code: most of the heavy work, the scripts and the documentation.
+
 ## Licence
 
 [Apache 2.0](LICENSE) for the original work here. See [NOTICE](NOTICE) about the lines from pi-top's software.
