@@ -22,9 +22,10 @@ Type the commands below on the pi-top, over SSH, in order.
 ## 1. Prepare
 
 Trixie may queue an update of the Raspberry Pi's bootloader on the first start. It is written to the board, so it would affect your original
-card too. This cancels it:
+card too. This stops it from being queued again at later starts, and cancels the one already waiting:
 
 ```bash
+sudo systemctl disable --now rpi-eeprom-update
 sudo rpi-eeprom-update -r
 sudo apt-get update
 sudo apt-get install -y git
