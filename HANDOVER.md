@@ -19,7 +19,7 @@ Tested on one pi-top [4] with a Raspberry Pi 4 (8 GB), Raspberry Pi OS Trixie Li
 the power button; pi-top's menu with Hello, Pong, Cloudflare DNS, SSH, the System and Network pages, the Wi-Fi hotspot and the Bluetooth
 on/off item. LED Flashing and Distance start and stop without the kit's parts.
 
-**Experimental:** Bluetooth headphones, phone and mouse.
+**Experimental:** Bluetooth headphones, phone and mouse; joining a Wi-Fi network from the small screen.
 
 **Not done or not tested:**
 
@@ -132,35 +132,34 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
   https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
 
-## Next job: join a Wi-Fi network from the small screen (experimental)
+## Join network (experimental)
 
-Decided 25 December 2026. Not started. A menu page lists the networks, and the password is entered with the four buttons, so that an unknown
-network needs no cable and no card rewrite. Chosen over Comitup (a setup page on a phone), which stays a possible later step.
+Settings, "Join network". Written and installed on the test device on 25 December 2026; tried by hand the same day. Chosen over
+Comitup (a setup page on a phone), which stays a possible later step.
 
-**Parts**
+- `trixie/pitop-wifi.py`, installed as `/usr/local/bin/pitop-wifi`: `scan`, `join HEX` and `forget HEX` (the network's name as hex
+  digits), answers in JSON. The password comes from standard input and goes into a file that only root can read
+  (`/etc/NetworkManager/system-connections/pitop-*.nmconnection`), never onto a command line or into a log.
+- A new network connects by itself only after it has worked once. After a success, older saved entries for the same network are deleted.
+  After a failure the new entry is deleted and the earlier network is connected again.
+- `trixie/menu-wifi-join-page.py`: the page. The menu always leaves a page on X, so the script also adds a small hook to `root.py`: a page
+  with a method `handle_button_event` gets every button first, and returns True when the menu should do nothing more.
+- Saved networks offer Join or Forget (No is chosen first). Saved ones out of reach are listed too, with Forget only. The connected one
+  cannot be forgotten.
+- `join` and `forget` wait for each other (`/run/pitop-wifi.lock`). Without that, a forget during a join deleted the network to go back to,
+  and the pi-top stayed offline until a network was joined on the screen. Tests of `forget` use only an invented network.
+- It refuses while the hotspot is on (one radio, one channel) or Wi-Fi is off. Hidden networks, WEP and networks that need a user name are
+  not listed.
 
-- `trixie/pitop-wifi.py`, installed as `/usr/local/bin/pitop-wifi` (like `pitop-bluetooth`): `scan` prints the networks as JSON (name once,
-  strongest first, saved or open marked); `join NAME` reads the password from standard input and uses `nmcli`.
-- `trixie/menu-wifi-join-page.py`: a "Join network" page under Settings, next to the Wi-Fi switch: warning, list, password, result with the
-  address.
-- Add both to `relax.sh`, `install.sh`, `INSTALL.md` and the README.
+**Tested over SSH:** wrong password on another network and on the current one, a network that does not exist, and joining the saved network
+again: each time the pi-top came back by itself, in 4 to 37 seconds. Odd characters and accents in names and passwords are kept. The page
+was tested on a copy of the menu with pretend networks.
 
-**Password entry (proposal):** up and down change the character, select adds it, cancel deletes (on an empty password it leaves). Choosing the
-character group (abc, ABC, 123, symbols) and "done" are entries in the same wheel. The typed text stays visible, to catch mistakes.
+**Tried on the screen:** a new network with the right password, twice, once with no saved network left; joining a saved one; a wrong password
+(it said so, but going back was spoiled by the clash above).
 
-**Rules**
-
-- The password never goes on a command line, into a log or into this repository.
-- A failed join must bring back the network that was connected before.
-- Not covered: hidden networks and networks that need a user name.
-- `pt-miniscreen` is proprietary: build on its parts from our own script, do not copy its code here.
-
-**Order**
-
-1. Find out on the device how a page of our own can get all four buttons. If it cannot, stop and reconsider.
-2. Write the helper and test it over SSH. Keep a way back in: a failed test can cut the connection.
-3. Write the page, then try it on the screen: right password, wrong password, open network, after a restart.
-4. Check it with the Wi-Fi switched off and with the hotspot on (one radio).
+**Still to try on the screen:** going back after a wrong password, Forget, an open network, connecting by itself after a restart, with Wi-Fi
+off, and with the hotspot on.
 
 ## README
 
@@ -172,7 +171,7 @@ download names and `relax.sh` were checked on the device. Keep it in step with `
 device: it finished and the device came back as before. **Clean-card test, 25 December 2026:** the card was written again with a
 fresh Trixie Lite and `INSTALL.md` steps 1 to 5 were followed. The installer stopped once (no `python3-pil`), now fixed in `install.sh`; the
 fixed script itself has not run on a fresh system. Menu, Temperature, Fan, Wi-Fi off and on, Bluetooth and the EXPERIMENTAL section worked on
-the screen. Hotspot and Further were not installed.
+the screen. Hotspot and Further were not part of that run; they were installed on that card afterwards, the same day.
 
 ## Sources and licences
 

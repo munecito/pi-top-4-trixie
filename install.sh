@@ -31,9 +31,10 @@ sudo apt-get install -y --reinstall --no-install-recommends \
   ./new/pi-topd_*.deb ./new/python3-pitop-*.deb ./new/pt-miniscreen_*.deb bluez-alsa-utils libasound2-plugin-bluez
 sudo raspi-config nonint do_i2c 0
 
-echo "== Adding the fan and Bluetooth helpers"
+echo "== Adding the fan, Bluetooth and Wi-Fi helpers"
 sudo install -m 755 fan-floor.py /usr/local/bin/pitop-fan-floor
 sudo install -m 755 pitop-bluetooth.py /usr/local/bin/pitop-bluetooth
+sudo install -m 755 pitop-wifi.py /usr/local/bin/pitop-wifi
 sudo install -m 644 pitop-fan-floor@.service pitop-bt-sound.service /etc/systemd/system/
 sudo install -D -m 644 bluetooth-audio.conf /etc/systemd/system/bluetooth.service.d/20-audio.conf
 sudo install -D -m 644 bluealsa-aplay-buffer.conf /etc/systemd/system/bluealsa-aplay.service.d/buffer.conf

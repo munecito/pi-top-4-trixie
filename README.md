@@ -35,6 +35,7 @@ That is the only machine this has been tried on.
 
 - **Works:** small screen, buttons, pi-top's menu, battery level, fan, speaker, power button, Wi-Fi hotspot.
 - **Experimental and flaky:** Bluetooth headphones, phone and mouse. Very flaky. You read the warning.
+- **Experimental:** joining a Wi-Fi network from the small screen.
 - **Not tested:** monitor, desktop, VNC, the kit demos with their parts.
 
 ## What we added
@@ -44,6 +45,8 @@ New in pi-top's menu:
 - **Temperature** on the main screen, with its own page under System
 - **Fan** setting: Auto, Medium or High
 - **Wi-Fi on/off** and **Bluetooth on/off** switches
+- **Join network** (experimental) in Settings: choose a Wi-Fi network and enter its password with the four buttons, or forget a
+  saved one. The password is shown while you type
 - **EXPERIMENTAL** section: pair a phone, earphones or a mouse, choose where the sound goes, and change the volume (you have been warned)
 
 Fixed so that it behaves on Trixie:

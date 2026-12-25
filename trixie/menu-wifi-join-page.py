@@ -1,0 +1,381 @@
+# Adds "Join network" to the Settings page of pi-top's menu, after "Wi-Fi": choose a network and enter its password with the four
+# buttons, or forget a saved one. The work is done by pitop-wifi (see pitop-wifi.py). Run it after menu-wifi-toggle.py.
+# The menu always leaves a page on the X button, so a small addition to root.py lets a page of ours handle the buttons itself.
+import sys
+package = sys.argv[1] + "/usr/lib/python3/dist-packages/pt_miniscreen/"
+
+page = r'''import json
+import logging
+import threading
+from subprocess import run
+
+from PIL import ImageDraw
+
+from pt_miniscreen.components.mixins import Enterable
+from pt_miniscreen.core.component import Component
+from pt_miniscreen.core.components.text import Text
+from pt_miniscreen.core.utils import get_mono_font
+from pt_miniscreen.utils import ButtonEvents
+
+logger = logging.getLogger(__name__)
+
+HELPER = "/usr/local/bin/pitop-wifi"
+COLUMNS = 21  # characters of the small font across the screen
+ROWS = 4
+AGAIN = {"name": "Search again"}
+
+DONE = "Done"
+GROUPS = {
+    "abc": "abcdefghijklmnopqrstuvwxyz",
+    "ABC": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    "123": "0123456789",
+    "#+=": " !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~",
+}
+SHORTEST, LONGEST = 8, 63  # what WPA allows
+
+PROBLEMS = {
+    "password": "Wrong password",
+    "gone": "Network not found",
+    "address": "The network gave\nno address",
+    "hotspot": "Switch the hotspot\noff first",
+    "off": "Wi-Fi is off.\nSwitch it on in\nSettings first",
+}
+
+
+def helper(*command, password=""):
+    """Runs pitop-wifi. The password goes through its standard input and is never logged."""
+    try:
+        done = run([HELPER, *command], input=password + "\n", capture_output=True, text=True, timeout=240)
+        return json.loads(done.stdout)
+    except Exception as e:
+        logger.error(f"pitop-wifi {command[0]} failed: {type(e).__name__}")
+        return {"error": "failed"}
+
+
+class JoinScreen(Component):
+    """One screen for all the steps: "wait", "list", "choice", "password" and "message"."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs, initial_state={"drawing": 0})
+        self._lock = threading.RLock()
+        self._hold = threading.Event()
+        self._networks = []
+        self._row = 0
+        self._network = None
+        self._password = ""
+        self._wheel = ("abc", 0)
+        self._step = "wait"
+        self._text = ""
+        self._next = None  # where a message leads: a step, or None to leave the page
+        self._busy = False
+        self._title = ""
+        self._options, self._option = [], 0  # of a choice: pairs of a word and what it does
+        self._search()
+
+    def _redraw(self):
+        self.state.update({"drawing": self.state["drawing"] + 1})
+
+    def _show(self, text, then):
+        self._text, self._next, self._step = text, then, "message"
+        self._redraw()
+
+    # Steps
+
+    def _search(self):
+        self._text, self._step = "Searching...", "wait"
+        self._redraw()
+        threading.Thread(target=self._searched, daemon=True).start()
+
+    def _searched(self):
+        found = helper("scan")
+        with self._lock:
+            if "error" in found:
+                self._show(PROBLEMS.get(found["error"], "Search failed"), None)
+                return
+            self._networks, self._row = found["networks"] + [AGAIN], 0
+            self._step = "list"
+            self._redraw()
+
+    def _choose(self, network):
+        if network is AGAIN:
+            self._search()
+        elif network["connected"]:
+            self._show("Connected now.\nTo forget it, join\nanother one first", "list")
+        else:
+            if self._network is None or self._network["id"] != network["id"]:
+                self._password = ""
+            self._network = network
+            if network["saved"]:
+                options = [("Forget", self._confirm_forget)]
+                if network["signal"] is not None:
+                    options.insert(0, ("Join", lambda: self._join("")))
+                self._offer(network["name"][:COLUMNS], options)
+            elif network["kind"] == "open":
+                self._join("")
+            else:
+                self._ask()
+
+    def _offer(self, title, options):
+        self._title, self._options, self._option = title, options, 0
+        self._step = "choice"
+        self._redraw()
+
+    def _confirm_forget(self):
+        self._offer("Forget this network?", [("No", self._back_to_list), ("Yes", self._forget)])
+
+    def _back_to_list(self):
+        self._step = "list"
+        self._redraw()
+
+    def _forget(self):
+        self._busy = True
+        self._text, self._step = "Forgetting...", "wait"
+        self._redraw()
+        threading.Thread(target=self._forgotten, daemon=True).start()
+
+    def _forgotten(self):
+        result = helper("forget", self._network["id"])
+        with self._lock:
+            self._busy = False
+            self._password = ""
+            self._show("Could not forget it" if "error" in result else "Forgotten", "search")
+
+    def _ask(self):
+        self._wheel = ("abc", len(GROUPS))  # the first letter
+        self._step = "password"
+        self._redraw()
+
+    def _join(self, password):
+        self._busy = True
+        self._text, self._step = "Joining\n" + self._network["name"][:COLUMNS] + "\n(up to a minute)", "wait"
+        self._redraw()
+        threading.Thread(target=self._joined, args=(password,), daemon=True).start()
+
+    def _joined(self, password):
+        result = helper("join", self._network["id"], password=password)
+        with self._lock:
+            self._busy = False
+            if "error" not in result:
+                self._password = ""
+                self._show("Connected!\n" + self._network["name"][:COLUMNS] + "\n" + result["address"], None)
+                return
+            text = PROBLEMS.get(result["error"], "Could not join")
+            if "back" in result:
+                text += "\n\nBack on the\nearlier network" if result["back"] else "\n\nNot connected"
+            # The typed password stays, so that one wrong character can be corrected.
+            self._show(text, "password" if result["error"] == "password" else "list")
+
+    # Buttons
+
+    def handle_button_event(self, event):
+        """Called by the menu for every button. True means that the menu should do nothing more with it."""
+        if event in (ButtonEvents.UP_PRESS, ButtonEvents.DOWN_PRESS):
+            direction = -1 if event == ButtonEvents.UP_PRESS else 1
+            self._hold.set()
+            self._hold = threading.Event()
+            self._move(direction)
+            threading.Thread(target=self._repeat, args=(direction, self._hold), daemon=True).start()
+        elif event in (ButtonEvents.UP_RELEASE, ButtonEvents.DOWN_RELEASE):
+            self._hold.set()
+        elif event == ButtonEvents.SELECT_RELEASE:
+            self._hold.set()
+            with self._lock:
+                self._select()
+        elif event == ButtonEvents.CANCEL_RELEASE:
+            self._hold.set()
+            with self._lock:
+                return self._cancel()
+        return True
+
+    def _repeat(self, direction, released):
+        """Keeps moving while up or down is held. The limits are for a release that never arrives."""
+        pause = 0.4
+        for _ in range(150):
+            if released.wait(pause) or not self.active_event.is_set():
+                return
+            self._move(direction)
+            pause = 0.1
+
+    def _move(self, direction):
+        with self._lock:
+            if self._step == "list":
+                self._row = min(max(self._row + direction, 0), len(self._networks) - 1)
+            elif self._step == "choice":
+                self._option = min(max(self._option + direction, 0), len(self._options) - 1)
+            elif self._step == "password":
+                group, place = self._wheel
+                self._wheel = (group, (place + direction) % len(self._entries(group)))
+            else:
+                return
+            self._redraw()
+
+    def _select(self):
+        if self._step == "list":
+            self._choose(self._networks[self._row])
+        elif self._step == "choice":
+            self._options[self._option][1]()
+        elif self._step == "password":
+            group, place = self._wheel
+            entry = self._entries(group)[place]
+            if entry == DONE:
+                if len(self._password) < SHORTEST:
+                    self._show(f"A password has\n{SHORTEST} characters\nor more", "password")
+                else:
+                    self._join(self._password)
+                return
+            if entry in GROUPS:
+                self._wheel = (entry, len(GROUPS))
+            elif len(self._password) < LONGEST:
+                self._password += entry
+            self._redraw()
+        elif self._step == "message" and self._next:
+            self._leave_message()
+
+    def _cancel(self):
+        """Returns False to let the menu leave this page."""
+        if self._step == "wait":
+            return self._busy  # not in the middle of a join
+        if self._step == "message" and self._next:
+            self._leave_message()
+            return True
+        if self._step == "choice":
+            self._back_to_list()
+            return True
+        if self._step == "password":
+            if self._password:
+                self._password = self._password[:-1]
+            else:
+                self._step = "list"
+            self._redraw()
+            return True
+        return False
+
+    def _leave_message(self):
+        if self._next == "password":
+            self._ask()
+        elif self._next == "search":
+            self._search()
+        else:
+            self._step = self._next
+            self._redraw()
+
+    # Drawing
+
+    @staticmethod
+    def _entries(group):
+        return [DONE] + [name for name in GROUPS if name != group] + list(GROUPS[group])
+
+    def render(self, image):
+        draw = ImageDraw.Draw(image)
+        small = get_mono_font(10)
+        if self._step == "list":
+            self._draw_list(draw, small, image.width)
+        elif self._step == "choice":
+            self._draw_choice(draw, small, image.width)
+        elif self._step == "password":
+            self._draw_password(draw, small, image.width)
+        else:
+            lines = self._text.split("\n")
+            top = (image.height - 12 * len(lines)) // 2
+            for i, line in enumerate(lines):
+                draw.text(((image.width - draw.textlength(line, font=small)) // 2, top + 12 * i), line, font=small, fill=1)
+        return image
+
+    def _draw_list(self, draw, font, width):
+        first = min(max(self._row - 1, 0), max(len(self._networks) - ROWS, 0))
+        for i, network in enumerate(self._networks[first:first + ROWS]):
+            chosen = first + i == self._row
+            if chosen:
+                draw.rectangle((0, 12 * i, width - 1, 12 * i + 11), fill=1)
+            draw.text((1, 12 * i), network["name"][:COLUMNS], font=font, fill=0 if chosen else 1)
+        draw.line((0, 49, width - 1, 49), fill=1)
+        network = self._networks[self._row]
+        if network is not AGAIN:
+            kind = ("connected" if network["connected"] else "saved" if network["saved"]
+                    else "open" if network["kind"] == "open" else "password")
+            place = "out of reach" if network["signal"] is None else f"signal {network['signal']}"
+            draw.text((1, 50), f"{kind}, {place}", font=font, fill=1)
+
+    def _draw_choice(self, draw, font, width):
+        draw.text((1, 0), self._title, font=font, fill=1)
+        draw.line((0, 13, width - 1, 13), fill=1)
+        for i, (word, _) in enumerate(self._options):
+            chosen = i == self._option
+            if chosen:
+                draw.rectangle((0, 18 + 14 * i, width - 1, 31 + 14 * i), fill=1)
+            draw.text((4, 19 + 14 * i), word, font=font, fill=0 if chosen else 1)
+        draw.text((1, 50), "O choose", font=font, fill=1)
+        draw.text((width - 1 - draw.textlength("X back", font=font), 50), "X back", font=font, fill=1)
+
+    def _draw_password(self, draw, font, width):
+        draw.text((1, 0), self._network["name"][:COLUMNS], font=font, fill=1)
+        draw.line((0, 13, width - 1, 13), fill=1)
+        typed = self._password.replace(" ", "\u00b7")[-(COLUMNS - 1):]
+        draw.text((1, 17), typed, font=font, fill=1)
+        cursor = 2 + draw.textlength(typed, font=font)
+        draw.line((cursor, 17, cursor, 27), fill=1)
+
+        # The wheel: the chosen entry in the middle, its neighbours on both sides.
+        big = get_mono_font(13)
+        group, place = self._wheel
+        entries = self._entries(group)
+
+        def label(offset):
+            entry = entries[(place + offset) % len(entries)]
+            return "space" if entry == " " else entry
+
+        middle = draw.textlength(label(0), font=big)
+        left, right = (width - middle) // 2, (width + middle) // 2
+        draw.rectangle((left - 3, 31, right + 2, 47), fill=1)
+        draw.text((left, 31), label(0), font=big, fill=0)
+        for direction in (-1, 1):
+            edge, offset = (left - 3 if direction < 0 else right + 3), direction
+            while 0 < edge < width and abs(offset) < len(entries):
+                size = draw.textlength(label(offset), font=big)
+                draw.text((edge - 6 - size if direction < 0 else edge + 6, 31), label(offset), font=big, fill=1)
+                edge += direction * (6 + size)
+                offset += direction
+
+        chosen = entries[place]
+        action = "join" if chosen == DONE else "switch" if chosen in GROUPS else "add"
+        draw.text((1, 50), f"O {action}", font=font, fill=1)
+        back = "X delete" if self._password else "X back"
+        draw.text((width - 1 - draw.textlength(back, font=font), 50), back, font=font, fill=1)
+
+
+class JoinNetworkPage(Component, Enterable):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.text = self.create_child(Text, text="Join network\n(experimental)", font_size=12, align="center",
+                                      vertical_align="center")
+
+    @property
+    def enterable_component(self):
+        return JoinScreen
+
+    def render(self, image):
+        return self.text.render(image)
+'''
+
+
+def change(path, changes):
+    s = open(package + path).read()
+    for old, new in changes:
+        assert s.count(old) == 1, (path, old, s.count(old))
+        s = s.replace(old, new)
+    open(package + path, "w").write(s)
+
+
+change("pages/root/settings_menu.py", [
+    ("from pt_miniscreen.pages.settings.wifi_power_toggle import WifiPowerTogglePage\n",
+     "from pt_miniscreen.pages.settings.wifi_join import JoinNetworkPage\n"
+     "from pt_miniscreen.pages.settings.wifi_power_toggle import WifiPowerTogglePage\n"),
+    ("            WifiPowerTogglePage,\n", "            WifiPowerTogglePage,\n            JoinNetworkPage,\n"),
+])
+leave = "            if button_event == ButtonEvents.CANCEL_RELEASE and self.can_exit:\n"
+change("root.py", [(leave, '''            own_handler = getattr(self.active_component, "handle_button_event", None)
+            if callable(own_handler) and own_handler(button_event):
+                return
+
+''' + leave)])
+open(package + "pages/settings/wifi_join.py", "w").write(page)
