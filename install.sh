@@ -17,13 +17,16 @@ for p in pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,common,co
   compgen -G "$work/orig/${p}_*.deb" > /dev/null || stop "$p is not in $work/orig. Do the download step in INSTALL.md first."
 done
 
+echo "== Getting what our scripts need"
+sudo apt-get update
+sudo apt-get install -y --no-install-recommends python3-pil  # a fresh Lite system lacks it; menu-bluetooth-page.py draws an icon
+
 echo "== Changing your copy of pi-top's packages"
 cp "$here"/trixie/* "$work/"
 bash "$work/relax.sh"
 
 echo "== Installing"
 cd "$work"
-sudo apt-get update
 sudo apt-get install -y --reinstall --no-install-recommends \
   ./new/pi-topd_*.deb ./new/python3-pitop-*.deb ./new/pt-miniscreen_*.deb bluez-alsa-utils libasound2-plugin-bluez
 sudo raspi-config nonint do_i2c 0
