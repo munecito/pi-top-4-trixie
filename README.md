@@ -61,6 +61,9 @@ the steps again on a second, clean card.
 
 **Use a spare card**, so that your original one stays as the way back. Your future self will thank you.
 
+**Start with a freshly written copy of Raspberry Pi OS Trixie Lite (64-bit).** We have not tried it on a system that was already in use, or
+on the desktop version.
+
 This is not an official pi-top project. pi-top's own software is at https://github.com/pi-top.
 
 ## Licence

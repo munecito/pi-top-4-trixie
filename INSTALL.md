@@ -14,6 +14,9 @@ so expect a bump or two and tell us about it.
   [Raspberry Pi Imager](https://www.raspberrypi.com/software/), call the user **`pi`** (some of our files expect it), set up Wi-Fi and turn
   on SSH.
 
+**Start from a freshly written copy.** We only tried a new Lite system, not one that already had other programs or settings, and not the
+desktop version.
+
 Type the commands below on the pi-top, over SSH, in order.
 
 ## 1. Prepare
