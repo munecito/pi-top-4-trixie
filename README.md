@@ -3,6 +3,8 @@
 > [!WARNING]
 > **EXPERIMENTAL!** These features may work, or they may not. They may also make your pi-top reach Mars, or run away and elope to marry a
 > sentient A.I. and have little crypto mining babies.
+>
+> These features are not made by pi-top. Please don't ask them for help.
 
 <p align="center">
   <img src="docs/experimental.svg" width="800"
@@ -45,9 +47,9 @@ New in pi-top's menu:
 - **Temperature** on the main screen, with its own page under System
 - **Fan** setting: Auto, Medium or High
 - **Wi-Fi on/off** and **Bluetooth on/off** switches
-- **Join network** (experimental) in Settings: choose a Wi-Fi network and enter its password with the four buttons, or forget a
-  saved one. The password is shown while you type
-- **EXPERIMENTAL** section: pair a phone, earphones or a mouse, choose where the sound goes, and change the volume (you have been warned)
+- **EXPERIMENTAL** section: join a Wi-Fi network (choose it and enter its password with the four buttons, or forget a saved
+  one; the password is shown while you type), pair a phone, earphones or a mouse, choose where the sound goes, and change the
+  volume (you have been warned)
 
 Fixed so that it behaves on Trixie:
 

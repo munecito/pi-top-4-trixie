@@ -68,7 +68,8 @@ bash ~/pi-top-4-trixie/install.sh
 ```
 
 [The script](install.sh) changes your copy of pi-top's packages, installs them and adds the fan, Bluetooth and Wi-Fi helpers. Read it first if you
-like. The **EXPERIMENTAL** Bluetooth part is very flaky. You read the warning.
+like. The **EXPERIMENTAL** section of the menu is our own addition, not pi-top's, and its Bluetooth part is very flaky. You
+read the warning.
 
 We tested `pi-topd` 5.7.0, `pt-miniscreen` 7.13.0, the Python SDK 0.35.0 and `further-link` 5.11.2. If pi-top has released newer ones, the
 installer may stop because the line it wants to change is no longer there.
@@ -83,7 +84,7 @@ The small screen should show pi-top's menu.
 
 ## Joining another Wi-Fi network
 
-**Experimental.** In the menu, go to Settings, then **Join network**. Up and down choose (hold to go faster), O accepts, X goes back or deletes
+**Experimental, and not a pi-top feature.** In the menu, go to **EXPERIMENTAL**, read past the warnings, then **Join network**. Up and down choose (hold to go faster), O accepts, X goes back or deletes
 the last character. A saved network offers **Join** or **Forget**; the one in use cannot be forgotten. The password stays visible while you type. If joining fails, the pi-top goes back to the network it was on. It does not
 cover hidden networks or ones that ask for a user name, and the hotspot must be off.
 

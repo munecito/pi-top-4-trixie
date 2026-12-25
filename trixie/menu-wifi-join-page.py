@@ -1,7 +1,9 @@
-# Adds "Join network" to the Settings page of pi-top's menu, after "Wi-Fi": choose a network and enter its password with the four
-# buttons, or forget a saved one. The work is done by pitop-wifi (see pitop-wifi.py). Run it after menu-wifi-toggle.py.
+# Adds the "Join network" page to pi-top's menu: choose a network and enter its password with the four
+# buttons, or forget a saved one. The work is done by pitop-wifi (see pitop-wifi.py). menu-bluetooth-page.py, run after this,
+# puts the page in the EXPERIMENTAL section.
 # The menu always leaves a page on the X button, so a small addition to root.py lets a page of ours handle the buttons itself.
 import sys
+from PIL import Image, ImageDraw
 package = sys.argv[1] + "/usr/lib/python3/dist-packages/pt_miniscreen/"
 
 page = r'''import json
@@ -13,9 +15,10 @@ from PIL import ImageDraw
 
 from pt_miniscreen.components.mixins import Enterable
 from pt_miniscreen.core.component import Component
+from pt_miniscreen.core.components.image import Image
 from pt_miniscreen.core.components.text import Text
-from pt_miniscreen.core.utils import get_mono_font
-from pt_miniscreen.utils import ButtonEvents
+from pt_miniscreen.core.utils import apply_layers, get_mono_font, layer
+from pt_miniscreen.utils import ButtonEvents, get_image_file_path
 
 logger = logging.getLogger(__name__)
 
@@ -346,15 +349,21 @@ class JoinScreen(Component):
 class JoinNetworkPage(Component, Enterable):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.text = self.create_child(Text, text="Join network\n(experimental)", font_size=12, align="center",
-                                      vertical_align="center")
+        self.icon = self.create_child(Image, image_path=get_image_file_path("menu/join-network.gif"))
+        self.top = self.create_child(Text, text="Join", font_size=14)
+        self.bottom = self.create_child(Text, text="network", font_size=14)
 
     @property
     def enterable_component(self):
         return JoinScreen
 
     def render(self, image):
-        return self.text.render(image)
+        left = int(image.width * 0.37)
+        return apply_layers(image, [
+            layer(self.icon.render, size=(27, 27), pos=(10, 18)),
+            layer(self.top.render, size=(image.width - left, 14), pos=(left, 17)),
+            layer(self.bottom.render, size=(image.width - left, 14), pos=(left, 33)),
+        ])
 '''
 
 
@@ -366,12 +375,6 @@ def change(path, changes):
     open(package + path, "w").write(s)
 
 
-change("pages/root/settings_menu.py", [
-    ("from pt_miniscreen.pages.settings.wifi_power_toggle import WifiPowerTogglePage\n",
-     "from pt_miniscreen.pages.settings.wifi_join import JoinNetworkPage\n"
-     "from pt_miniscreen.pages.settings.wifi_power_toggle import WifiPowerTogglePage\n"),
-    ("            WifiPowerTogglePage,\n", "            WifiPowerTogglePage,\n            JoinNetworkPage,\n"),
-])
 leave = "            if button_event == ButtonEvents.CANCEL_RELEASE and self.can_exit:\n"
 change("root.py", [(leave, '''            own_handler = getattr(self.active_component, "handle_button_event", None)
             if callable(own_handler) and own_handler(button_event):
@@ -379,3 +382,14 @@ change("root.py", [(leave, '''            own_handler = getattr(self.active_comp
 
 ''' + leave)])
 open(package + "pages/settings/wifi_join.py", "w").write(page)
+
+# An animated picture, drawn here: the Wi-Fi sign, lighting up from the dot outwards.
+frames = []
+for waves in range(4):
+    icon = Image.new("1", (27, 27), 0)
+    draw = ImageDraw.Draw(icon)
+    draw.ellipse([(11, 20), (15, 24)], fill=1)
+    for radius in (8, 13, 18)[:waves]:
+        draw.arc([(13 - radius, 22 - radius), (13 + radius, 22 + radius)], 225, 315, fill=1, width=3)
+    frames.append(icon)
+frames[0].save(package + "images/menu/join-network.gif", save_all=True, append_images=frames[1:], duration=400, loop=0)

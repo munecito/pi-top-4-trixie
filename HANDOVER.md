@@ -132,9 +132,17 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
   https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
 
+**Icons** (25 December 2026): EXPERIMENTAL (vessels that bubble and foam), Devices (our own bold Bluetooth sign; pi-top's 29 pixel one was
+cut off) and Join network (the Wi-Fi symbol) are drawn by our scripts and animated. Installed and tested on a copy of the menu; not yet confirmed
+on the screen.
+
+**Idea, not started:** Tailscale with a menu item, so that each owner can add the pi-top to their own account (a sign-in QR code on the
+small screen may work). Nothing installed.
+
 ## Join network (experimental)
 
-Settings, "Join network". Written and installed on the test device on 25 December 2026; tried by hand the same day. Chosen over
+EXPERIMENTAL section, "Join network" (moved out of Settings on 25 December 2026, so that nobody asks pi-top for support with a
+feature pi-top did not make; it stays there even though the planned tests pass). Written and installed on the test device on 25 December 2026; tried by hand the same day. Chosen over
 Comitup (a setup page on a phone), which stays a possible later step.
 
 - `trixie/pitop-wifi.py`, installed as `/usr/local/bin/pitop-wifi`: `scan`, `join HEX` and `forget HEX` (the network's name as hex
@@ -142,7 +150,8 @@ Comitup (a setup page on a phone), which stays a possible later step.
   (`/etc/NetworkManager/system-connections/pitop-*.nmconnection`), never onto a command line or into a log.
 - A new network connects by itself only after it has worked once. After a success, older saved entries for the same network are deleted.
   After a failure the new entry is deleted and the earlier network is connected again.
-- `trixie/menu-wifi-join-page.py`: the page. The menu always leaves a page on X, so the script also adds a small hook to `root.py`: a page
+- `trixie/menu-wifi-join-page.py`: the page and its animated Wi-Fi icon (`trixie/menu-bluetooth-page.py` puts it in the section, so it runs after).
+  Tested on a copy of the menu and installed on the test device after the move; not yet looked at on the screen. The menu always leaves a page on X, so the script also adds a small hook to `root.py`: a page
   with a method `handle_button_event` gets every button first, and returns True when the menu should do nothing more.
 - Saved networks offer Join or Forget (No is chosen first). Saved ones out of reach are listed too, with Forget only. The connected one
   cannot be forgotten.
@@ -157,14 +166,13 @@ was tested on a copy of the menu with pretend networks.
 
 **Done by hand on the screen, no need to repeat** (25 December 2026, confirmed in the pi-top's log): a new network with the right password,
 three times, once with no saved network left; a wrong password, and the earlier network came back 8 seconds after the refusal; joining a
-saved network; Forget.
+saved network; Forget. Also, from what the screen said (not checked in the log): opening the page with Wi-Fi off ("Wi-Fi is off"), and
+choosing a network with the hotspot on ("Switch the hotspot off first"). After a restart, with a network joined on this page, the main screen showed an IP address without
+anything being done by hand.
+An open network (a phone's
+hotspot) was joined without being asked for a password.
 
-**Still to try on the screen, only these four:**
-
-1. An open network.
-2. Connecting by itself after a restart, with a network that was joined on this page.
-3. Opening the page with Wi-Fi off: it should say so.
-4. Choosing a network with the hotspot on: it should ask to switch the hotspot off first.
+**All the planned tests on the screen are done.**
 
 **Seen once, cause unknown:** about a minute after going from one network back to the other, the pi-top could not be reached from the PC for
 about 4 minutes, although it reported being connected. It could be reached again after Wi-Fi was switched off and on from the menu.
@@ -172,6 +180,7 @@ about 4 minutes, although it reported being connected. It could be reached again
 ## README
 
 The comic `docs/experimental.svg` and the warning above it repeat the menu's disclaimer (`trixie/menu-bluetooth-page.py`): change them together.
+The menu's fifth screen ("Not made by pi-top...") is in the README's warning, not in the comic.
 The gadget in it is made up, on purpose not a picture of the pi-top [4].
 `INSTALL.md` is the guide for other people: they get the packages from pi-top and only our scripts from here. On 25 December 2026 the
 download names and `relax.sh` were checked on the device. Keep it in step with `trixie/`.

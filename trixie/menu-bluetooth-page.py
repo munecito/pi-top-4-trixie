@@ -1,4 +1,5 @@
-# Adds an "EXPERIMENTAL" section to pi-top's menu: a disclaimer, then a "Devices" page to pair a phone, find earphones or a
+# Adds an "EXPERIMENTAL" section to pi-top's menu: a disclaimer, then "Join network"
+# (made by menu-wifi-join-page.py, which must run first) and a "Devices" page to pair a phone, find earphones or a
 # mouse, choose where sound goes and forget all devices. The work is done by pitop-bluetooth (see pitop-bluetooth.py).
 import sys
 from PIL import Image, ImageDraw
@@ -207,7 +208,7 @@ class BluetoothDevicesPage(MenuPage):
         super().__init__(
             **kwargs,
             text="Devices",
-            image_path=get_image_file_path("menu/bluetooth.gif"),
+            image_path=get_image_file_path("menu/devices.gif"),
             virtual_page_list=False,
             Pages=[ConnectedPage, PhonePage, FindPage, OutputPage, LouderPage, QuieterPage, ForgetPage],
         )
@@ -220,6 +221,7 @@ from pt_miniscreen.core.component import Component
 from pt_miniscreen.core.components.text import Text
 from pt_miniscreen.core.utils import apply_layers, layer
 from pt_miniscreen.pages.settings.bluetooth_devices import BluetoothDevicesPage
+from pt_miniscreen.pages.settings.wifi_join import JoinNetworkPage
 from pt_miniscreen.utils import get_image_file_path
 
 # The disclaimer, one screen each, shown before the things it is about.
@@ -228,6 +230,7 @@ WARNINGS = [
     "They may also\\nmake your pi-top\\nreach Mars,",
     "or run away\\nand elope to\\nmarry a\\nsentient A.I.",
     "and have little\\ncrypto mining\\nbabies.",
+    "Not made by\\npi-top. Please\\ndon't ask them\\nfor help.",
 ]
 
 
@@ -249,7 +252,7 @@ class ExperimentalMenuPage(MenuPage):
             image_path=get_image_file_path("menu/experimental.gif"),
             image_size=(27, 27),
             virtual_page_list=False,
-            Pages=[partial(WarningPage, warning=w) for w in WARNINGS] + [BluetoothDevicesPage],
+            Pages=[partial(WarningPage, warning=w) for w in WARNINGS] + [JoinNetworkPage, BluetoothDevicesPage],
         )
 
     def render(self, image):
@@ -274,15 +277,57 @@ open(pages + "settings/bluetooth_devices.py", "w").write(page)
 open(pages + "root/experimental_menu.py", "w").write(experimental)
 open(root, "w").write(s)
 
-# A still picture of a flask and a test tube, drawn here.
-icon = Image.new("1", (27, 27), 0)
-draw = ImageDraw.Draw(icon)
-draw.line([(4, 2), (12, 2)], fill=1)  # flask's rim
-draw.line([(6, 2), (6, 10), (1, 22), (1, 24), (3, 25), (13, 25), (15, 24), (15, 22), (10, 10), (10, 2)], fill=1)
-draw.polygon([(4, 18), (12, 18), (14, 23), (13, 24), (3, 24), (2, 23)], fill=1)  # liquid
-draw.point([(7, 15), (9, 12)], fill=1)  # bubbles
-draw.line([(18, 5), (25, 5)], fill=1)  # test tube's rim
-draw.line([(19, 5), (19, 23), (21, 25), (22, 25), (24, 23), (24, 5)], fill=1)
-draw.rectangle([(20, 16), (23, 23)], fill=1)
-draw.point([(21, 13), (22, 10)], fill=1)
-icon.save(pages[:-len("pages/")] + "images/menu/experimental.gif")
+# Two animated pictures, drawn here.
+def save_animation(name, frames, milliseconds):
+    path = pages[:-len("pages/")] + "images/menu/" + name
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=milliseconds, loop=0)
+
+
+# A flask and a test tube that bubble and foam over.
+frames = []
+for f in range(6):
+    icon = Image.new("1", (27, 27), 0)
+    draw = ImageDraw.Draw(icon)
+    draw.line([(3, 9), (11, 9)], fill=1)  # flask's rim
+    draw.line([(5, 9), (5, 14), (1, 23), (1, 25), (2, 26), (12, 26), (13, 25), (13, 23), (9, 14), (9, 9)], fill=1)
+    draw.polygon([(3, 20), (11, 20), (12, 23), (12, 25), (2, 25), (2, 23)], fill=1)  # liquid
+    draw.line([(17, 12), (25, 12)], fill=1)  # test tube's rim
+    draw.line([(18, 12), (18, 24), (20, 26), (22, 26), (24, 24), (24, 12)], fill=1)
+    draw.rectangle([(19, 19), (23, 24)], fill=1)
+    draw.line([(20, 25), (22, 25)], fill=1)
+    # bubbles rising through the liquid and the glass
+    for x, start, bottom in [(5, 0, 24), (9, 3, 24), (21, 1, 23)]:
+        draw.point((x, bottom - (f + start) % 6), fill=0)
+    for x, start, bottom in [(7, 2, 18), (21, 4, 18)]:
+        draw.point((x, bottom - (f + start) % 6), fill=1)
+    # foam swelling at both mouths, with a drip down the side
+    for i, (x, y) in enumerate([(3, 6), (6, 5), (9, 6), (18, 9), (21, 9)]):
+        grow = (f + i * 2) % 6 < 3
+        draw.ellipse([(x, y - grow), (x + 2 + grow, y + 2)], fill=1)
+    draw.line([(3, 10), (3, 10 + f)], fill=1)
+    draw.line([(26, 13), (26, 13 + (f + 3) % 6)], fill=1)
+    # bubbles flying off
+    for x, start, top in [(4, 0, 0), (10, 3, 0), (22, 2, 2)]:
+        rise = (f + start) % 6
+        y = top + 5 - rise
+        if rise < 4:
+            draw.ellipse([(x, y), (x + 2, y + 2)], outline=1)
+        else:
+            draw.point((x + 1, y + 1), fill=1)
+    frames.append(icon)
+save_animation("experimental.gif", frames, 180)
+
+# The Bluetooth sign, bold like pi-top's pictures, with signals blinking beside it.
+frames = []
+for signals in (False, True):
+    icon = Image.new("1", (25, 25), 0)
+    draw = ImageDraw.Draw(icon)
+    for x in (0, 1):  # every line twice, side by side
+        draw.line([(11 + x, 2), (11 + x, 22)], fill=1)
+        draw.line([(6 + x, 7), (16 + x, 17), (11 + x, 22)], fill=1)
+        draw.line([(6 + x, 17), (16 + x, 7), (11 + x, 2)], fill=1)
+    if signals:
+        draw.rectangle([(3, 11), (5, 13)], fill=1)
+        draw.rectangle([(19, 11), (21, 13)], fill=1)
+    frames.append(icon)
+save_animation("devices.gif", frames, 500)
