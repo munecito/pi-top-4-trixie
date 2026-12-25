@@ -21,15 +21,7 @@ Type the commands below on the pi-top, over SSH, in order.
 
 ## 1. Prepare
 
-Trixie may queue an update of the Raspberry Pi's bootloader on the first start. It is written to the board, so it would affect your original
-card too. This stops it from being queued again at later starts, and cancels the one already waiting:
-
-You do not need the update for anything here. We later installed it on our pi-top (November 2026 version) and found nothing broken so far,
-but we have not checked the power button or our original card with it.
-
 ```bash
-sudo systemctl disable --now rpi-eeprom-update
-sudo rpi-eeprom-update -r
 sudo apt-get update
 sudo apt-get install -y git
 git clone https://github.com/munecito/pi-top-4-trixie.git ~/pi-top-4-trixie
@@ -114,7 +106,6 @@ echo "[all]" | sudo tee -a /boot/firmware/config.txt
 Then:
 
 ```bash
-sudo rpi-eeprom-update -r
 sudo reboot
 ```
 
