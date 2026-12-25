@@ -1,0 +1,12 @@
+# Private notes: never in git
+private/
+
+# Card images
+*.img
+*.img.xz
+*.zip
+
+__pycache__/
+
+# Local instructions for Claude Code
+CLAUDE.local.md

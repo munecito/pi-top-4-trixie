@@ -1,0 +1,10 @@
+[Unit]
+Description=Send sound to Bluetooth earphones when chosen and connected
+After=bluetooth.service bluealsa.service
+
+[Service]
+ExecStart=/usr/local/bin/pitop-bluetooth watch
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

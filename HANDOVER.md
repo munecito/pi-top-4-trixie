@@ -1,0 +1,134 @@
+# Technical notes: pi-top [4] on Trixie
+
+State on 25 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
+
+## Decisions
+
+1. **Trixie.** pi-top has no packages for Trixie, so its software has to be made to work. The fallback is pi-topOS for Bookworm
+   (https://pi-top.com/products/os/).
+2. **Use a spare card.** The original card is the way back: do not change it.
+3. **Raspberry Pi OS Lite, not the desktop version and not plain Debian.** Fewer programs make problems easier to find, and the desktop can be
+   added later (`rpd-wayland-core` and related packages). `pi-topd` depends on `raspi-config`.
+
+## State
+
+Tested on one pi-top [4] with a Raspberry Pi 4 (8 GB), Raspberry Pi OS Trixie Lite 64-bit (image 2026-12-24, kernel 6.18.65),
+`pi-topd` 5.7.0 and the Python SDK 0.35.0.
+
+**Works** (tried on the device): the small screen and the four buttons; battery level and charging state; restart; the built-in speaker; the fan;
+the power button; pi-top's menu with Hello, Pong, Cloudflare DNS, SSH, the System and Network pages, the Wi-Fi hotspot and the Bluetooth
+on/off item. LED Flashing and Distance start and stop without the kit's parts.
+
+**Experimental:** Bluetooth headphones, phone and mouse.
+
+**Not done or not tested:**
+
+- Kit demos need the kit's parts. Robotics needs `python3-pitop` with relaxed version limits (flask, flask-cors, gevent, numpy).
+  `python3-dlib` and `python3-imutils` come only from pi-top; check that they work with Python 3.13.
+- VNC and "Reset Display" need a desktop (the VNC switch expects `vncserver-x11-serviced`). A monitor is not tested.
+- Further: connecting from pi-top's website.
+- The System temperature page and the Fan item's steps up when hot.
+
+## pi-top's software on Trixie
+
+- pi-top's Bookworm store is added at low priority (100), so it does not replace Trixie's packages: `/etc/apt/sources.list.d/pi-top.sources`,
+  `/etc/apt/preferences.d/pi-top`, key in `/etc/apt/keyrings/pi-top.asc`. The store has no `trixie` ("404 not found").
+- The packages refuse to install only because of upper version limits: `python3-pyee` (< 10), `python3-zmq` (< 25), `python3-numpy` (< 2.0).
+  `arping` clashes with Trixie's `iputils-arping`, and `python3-rpi.gpio` with `python3-rpi-lgpio`.
+- `trixie/relax.sh` makes local copies that accept Trixie's versions (version ends in `+trixie3`) and applies the fixes below. It expects the
+  repository's scripts in `~/pitop-work` and pi-top's packages in `~/pitop-work/orig` (`apt-get download`). Install with
+  `sudo apt-get install --no-install-recommends ./new/*.deb`. The changed packages are not in this repository.
+- Pillow 11 no longer has `textsize()`. `trixie/pillow-fix.py` corrects the small screen package.
+- On Trixie only one program can hold a pin, and the menu held the screen's data/command pin (GPIO17) all the time, so no game or other program
+  could use the screen ("GPIO not allocated"). `trixie/screen-pin-fix.py` holds it only during each write.
+- Programs that use the screen need a working folder where they can write (`lgpio` makes a small file there).
+- `pi-topd` adds `dtoverlay=spi1-1cs` to `config.txt` for the small screen. When it did, it removed the last, empty `[all]` heading, so lines
+  added later at the end would count only for a Pi 5. Put `[all]` back by hand and check it on each new install.
+- `pi-top devices` needs a real terminal: use `ssh -t`.
+- The built-in speaker is the card `Headphones` (`aplay -D plughw:CARD=Headphones`).
+- **The menu's lock file:** if the menu stops with "Permission denied" on `/tmp/.com.pi-top.sdk.miniscreen.lock` (a test run as another user
+  made the file), check that no program uses it, delete it, then `sudo systemctl reset-failed pt-miniscreen` and
+  `sudo systemctl start pt-miniscreen`.
+- Small screen test: with `pitop.miniscreen.Miniscreen`, `display_image()` takes the screen over, and pi-top's menu comes back when the
+  program ends.
+
+## pi-top's menu
+
+`pt-miniscreen` 7.13.0-1. All of these fixes and additions are applied by `relax.sh`.
+
+- **Games** (`menu-user-fix.py`): the menu starts them as the desktop's user. Without a desktop it now uses user 1000.
+- **Pong** (`pong-fix.py`): the original can lose the ball and give no new one. The simulation `pong-test.py` lost the ball in 334 of 2000
+  matches before the fix and in 0 of 2000 after.
+- **Bluetooth on/off** in Settings (`menu-bluetooth-toggle.py`). The pairing page (Bluetooth icon on the first page) turns Bluetooth on again.
+  The icon shows even when Bluetooth is off.
+- **Bluetooth Encrypted GATT** (`menu-encryption-fix.py`): the original restarts Further even when it is switched off.
+- **Fan** in Settings (`menu-fan-item.py`, `fan-floor.py` installed as `/usr/local/bin/pitop-fan-floor`, `pitop-fan-floor@.service`): Auto,
+  Medium (speed 4 or more), High (7 or more). After a restart it is Auto.
+- **Temperature** (`menu-temperature-page.py`): on the main screen and on a new page in System.
+- **Cloudflare DNS** (`menu-dns-fix.py`): the original needs `resolvconf`, which Trixie lacks. It now uses a NetworkManager setting.
+- Guacamole is hidden unless a setting turns it on.
+
+## Wi-Fi hotspot
+
+`wifi-ap-sta` 0.12.0-4 from pi-top. After installing it, run `sudo python3 trixie/wifi-ap-fix.py ""` (same channel as the normal Wi-Fi, valid
+hardware address, no `dhclient`, a failure leaves Wi-Fi alone). Tested on, off and on after a restart, with the normal Wi-Fi (5 GHz) still
+connected; a phone joined and had internet. Its password is random and kept in `/etc/default/wifi-ap-sta`. It can be switched off from the
+menu. Not tested: no known Wi-Fi, or a 5 GHz radar channel (52 to 144, where a hotspot is likely to fail). The radio can do the hotspot and
+the normal Wi-Fi only on one channel.
+
+## Further
+
+`further-link` 5.11.2-2 installs and can be switched on from the menu. **It has no password:** whoever reaches port 8028 can run programs, and
+may even ask for the user root. So `trixie/further-safe.conf` (in `/etc/systemd/system/further-link.service.d/safe.conf`) runs it as `pi` and
+blocks sudo inside it, with Bluetooth encryption on. Tested with `trixie/further-test.py`. The menu's switch also makes it start at each
+start, so switch it off after use. When installing it, stop it from starting before `safe.conf` is in place.
+`pt-web-vnc-desktop.service` comes with it and is for a desktop: disable it. `trixie/further-dbus-fix.py` corrects its Bluetooth pairing for
+Trixie; pairing mode starts, but no device has been paired.
+
+## Bluetooth devices (experimental)
+
+It works, but is very flaky. Say so wherever the feature is offered. Whether Trixie with a desktop does better is not tested; the one built-in
+radio stays the same.
+
+- One of pi-top's packages leaves `/usr/lib/systemd/system/bluetooth.service.d/10-experimental-mode.conf`, which lets Bluetooth serve only
+  Further. `trixie/bluetooth-audio.conf` (install as `/etc/systemd/system/bluetooth.service.d/20-audio.conf`) replaces it. `relax.sh` does not
+  install it.
+- Sound uses `bluez-alsa-utils` and `libasound2-plugin-bluez`, not PipeWire.
+- The menu section **EXPERIMENTAL** has a disclaimer, then **Devices**: pair a phone (3 minutes in which any device is accepted), find
+  earphones or a mouse, choose speaker or earphones, louder and quieter, see what is connected, forget devices. Parts:
+  `trixie/pitop-bluetooth.py` (install as `/usr/local/bin/pitop-bluetooth`), `trixie/pitop-bt-sound.service`,
+  `trixie/menu-bluetooth-page.py`.
+- **Limit:** phone music relayed through the pi-top to Bluetooth earphones breaks up, because the one radio does both. A bigger buffer
+  (`trixie/bluealsa-aplay-buffer.conf`, install as `/etc/systemd/system/bluealsa-aplay.service.d/buffer.conf`) helps a little. So the last one
+  to connect wins: a phone disconnects the earphones and the other way round.
+- "Pair phone" first drops old, unconnected phone entries, even if it is pressed by mistake.
+- Some earbuds offer both directions and a plain connect picks the wrong one: use
+  `busctl call org.bluez <device> org.bluez.Device1 ConnectProfile s 0000110b-0000-1000-8000-00805f9b34fb`.
+- A mouse pairs, but there is no pointer without a desktop. A keyboard is not tested. Automatic reconnection is not fully tested.
+
+## Power, fan and battery
+
+- **Power button:** hold it 3 to 4 seconds and let go to shut down; one press starts it again. Holding much longer cuts the power abruptly.
+- After a shutdown with the charger connected, the hub shows its own charging icon. With the charger out, everything goes off.
+- **Fan:** the hub controls it and `pi-topd` tells it the temperature. `heat-test.py` and `fan-steps.py` check it. After manual control,
+  automatic once stayed at speed 2 for a while. No `gpio-fan` overlay is needed.
+- **Charge limit:** none found in pi-top's software or online. The hub has an undocumented "battery storage mode" (I2C address 0x11, register
+  0xB0) that pi-top's programs never write. Not tried.
+- `i2cget` reads this hub wrongly (all zeros). Read it only with pi-top's `I2CDevice` and `set_delays`.
+
+## Firmware
+
+Checked 25 December 2026. Nothing was updated.
+
+- **Raspberry Pi bootloader:** Trixie's service `rpi-eeprom-update` may queue an update on the first start. It is written to the board, not the
+  card, so it also affects the original card. To cancel before restarting: `sudo rpi-eeprom-update -r`.
+- pi-top asks for `WAKE_ON_GPIO=0` and `POWER_OFF_ON_HALT=1` on some Pi 4 boards. Power-off worked here without changing them.
+- **pi-top [4] hub:** 5.4 on board version 9 here; newest is 5.6 for boards 9 and 10
+  (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
+  https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
+
+## Sources and licences
+
+pi-top's code: https://github.com/pi-top/pi-topd, https://github.com/pi-top/pi-top-4-Miniscreen,
+https://github.com/pi-top/pi-top-Python-SDK. GitHub shows no licence for the first two: link to them, do not copy their code here. The SDK is
+Apache 2.0.

@@ -1,0 +1,10 @@
+# Copy to /etc/systemd/system/. "pitop-fan-floor@4" keeps the fan at speed 4 or more. Not enabled, so after a restart the fan is automatic.
+[Unit]
+Description=pi-top fan at speed %i or more
+After=pi-topd.service
+
+[Service]
+ExecStart=/usr/local/bin/pitop-fan-floor %i
+ExecStopPost=/usr/local/bin/pitop-fan-floor auto
+Restart=on-failure
+RestartSec=5
