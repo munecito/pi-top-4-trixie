@@ -25,7 +25,7 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
 
 - Kit demos need the kit's parts. Robotics needs `python3-pitop` with relaxed version limits (flask, flask-cors, gevent, numpy).
   `python3-dlib` and `python3-imutils` come only from pi-top; check that they work with Python 3.13.
-- VNC and "Reset Display" need a desktop (the VNC switch expects `vncserver-x11-serviced`). A monitor is not tested.
+- VNC needs a desktop and a VNC server (the switch expects `vncserver-x11-serviced`). Not tried.
 - Further: connecting from pi-top's website.
 - The System temperature page and the Fan item's steps up when hot.
 
@@ -68,6 +68,8 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
   Medium (speed 4 or more), High (7 or more). After a restart it is Auto.
 - **Temperature** (`menu-temperature-page.py`): on the main screen and on a new page in System.
 - **Cloudflare DNS** (`menu-dns-fix.py`): the original needs `resolvconf`, which Trixie lacks. It now uses a NetworkManager setting.
+- **Reset Display** (`menu-display-reset-fix.py`): the original uses X11 tools. It now uses `wlr-randr` and `wlopm` on the Wayland desktop.
+  Tried on 26 December 2026 with `rpd-wayland-core` and an HDMI monitor: after lowering the resolution by hand, the item restored it.
 - Guacamole is hidden unless a setting turns it on.
 
 ## Wi-Fi hotspot
