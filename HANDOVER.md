@@ -131,6 +131,8 @@ Checked 25 December 2026. Nothing was updated.
 
 The comic `docs/experimental.svg` and the warning above it repeat the menu's disclaimer (`trixie/menu-bluetooth-page.py`): change them together.
 The gadget in it is made up, on purpose not a picture of the pi-top [4].
+`INSTALL.md` is the guide for other people: they get the packages from pi-top and only our scripts from here. On 25 December 2026 the
+download names and `relax.sh` were checked on the device; the whole guide has not been run on a clean card. Keep it in step with `trixie/`.
 
 ## Sources and licences
 

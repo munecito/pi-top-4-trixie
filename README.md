@@ -37,10 +37,27 @@ That is the only machine this has been tried on.
 - **Experimental and flaky:** Bluetooth headphones, phone and mouse. Very flaky. You read the warning.
 - **Not tested:** monitor, desktop, VNC, the kit demos with their parts.
 
+## What we added
+
+New in pi-top's menu:
+
+- **Temperature** on the main screen, with its own page under System
+- **Fan** setting: Auto, Medium or High
+- **Bluetooth on/off** switch
+- **EXPERIMENTAL** section: pair a phone, earphones or a mouse, choose where the sound goes, and change the volume (you have been warned)
+
+Fixed so that it behaves on Trixie:
+
+- pi-top's packages now install, and the small screen works with Trixie's newer Python parts
+- Games can use the screen again, and Pong no longer loses its ball for good
+- Cloudflare DNS and the Wi-Fi hotspot work
+- Further no longer restarts when it is switched off, and we added a setup that stops its programs from using `sudo`
+
 ## Before you try it
 
-There is no one-step installer. The scripts in [`trixie/`](trixie/) change pi-top's own packages on your device, and
-[the technical notes](HANDOVER.md) explain what each one does. We have not tried the steps again on a second, clean card.
+**[How to try it yourself](INSTALL.md).** You get pi-top's software from pi-top, and our scripts in [`trixie/`](trixie/) change that copy on
+your own device. [The technical notes](HANDOVER.md) explain what each one does. There is no one-step installer yet, and we have not tried
+the steps again on a second, clean card.
 
 **Use a spare card**, so that your original one stays as the way back. Your future self will thank you.
 
