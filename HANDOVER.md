@@ -127,6 +127,11 @@ Checked 25 December 2026. Nothing was updated.
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
   https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
 
+## README
+
+The comic `docs/experimental.svg` and the warning above it repeat the menu's disclaimer (`trixie/menu-bluetooth-page.py`): change them together.
+The gadget in it is made up, on purpose not a picture of the pi-top [4].
+
 ## Sources and licences
 
 pi-top's code: https://github.com/pi-top/pi-topd, https://github.com/pi-top/pi-top-4-Miniscreen,

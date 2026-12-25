@@ -1,19 +1,48 @@
 # pi-top [4] on Trixie
 
-Making the pi-top [4] (Raspberry Pi 4) work on Raspberry Pi OS Trixie, 64-bit Lite.
+> [!WARNING]
+> **EXPERIMENTAL!** These features may work, or they may not. They may also make your pi-top reach Mars, or run away and elope to marry a
+> sentient A.I. and have little crypto mining babies.
 
-## Status
+<p align="center">
+  <img src="docs/experimental.svg" width="800"
+       alt="Comic in four panels: a small gadget with a screen shrugs, flies to Mars, marries a sentient A.I. and has crypto mining babies.">
+</p>
 
-Tested on one pi-top [4] (Raspberry Pi 4, 8 GB).
+We are making the pi-top [4] work on Raspberry Pi OS Trixie, 64-bit Lite.
+
+## How this started
+
+We had managed to give the original pi-top laptop a new life with [uChip and his ceed-hub project](https://github.com/uChip/pi-top-ceed-hub),
+and that inspired us to try the same with the newer hardware. We also had a practical reason: some projects we want to run on it no longer
+support Bookworm, the newest system you can get for the pi-top [4] from pi-top. One of them is
+[Little Backup Box](https://github.com/outdoorbits/little-backup-box).
+
+So on Christmas Day, still under the effects of far too much festive food, we went on a crusade to make it work.
+
+*This project is fuelled by reheated Christmas Eve food and antacid.*
+
+## Our hardware
+
+- A pi-top [4] with a Raspberry Pi 4 (8 GB)
+- Its small built-in screen and four buttons
+- Its built-in battery, speaker and fan
+- A spare 32 GB microSD card, so that the original card stays untouched
+
+That is the only machine this has been tried on.
+
+## What works
 
 - **Works:** small screen, buttons, pi-top's menu, battery level, fan, speaker, power button, Wi-Fi hotspot.
-- **Experimental and flaky:** Bluetooth headphones, phone and mouse.
+- **Experimental and flaky:** Bluetooth headphones, phone and mouse. Very flaky. You read the warning.
 - **Not tested:** monitor, desktop, VNC, the kit demos with their parts.
 
-There is no one-step installer. The scripts in [`trixie/`](trixie/) change pi-top's own packages on your device, and
-[the technical notes](HANDOVER.md) explain what each one does. The steps have not been tried again on a second, clean card.
+## Before you try it
 
-**Use a spare card**, so that your original one stays as the way back.
+There is no one-step installer. The scripts in [`trixie/`](trixie/) change pi-top's own packages on your device, and
+[the technical notes](HANDOVER.md) explain what each one does. We have not tried the steps again on a second, clean card.
+
+**Use a spare card**, so that your original one stays as the way back. Your future self will thank you.
 
 This is not an official pi-top project. pi-top's own software is at https://github.com/pi-top.
 

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" width="800" height="640" role="img" aria-labelledby="t" font-family="'Comic Sans MS','Comic Neue',cursive,sans-serif">
+  <title id="t">A small gadget with a screen: it shrugs, flies to Mars, marries a sentient AI and has crypto-mining babies.</title>
+  <defs>
+    <!-- A made-up gadget: a box with a screen, two knobs and an antenna. Drawn around 0,0. -->
+    <g id="body" stroke="#222" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M30 -45 L48 -72" fill="none"/>
+      <circle cx="50" cy="-76" r="7" fill="#ff5a5f"/>
+      <rect x="-60" y="-45" width="120" height="100" rx="16" fill="#8ecae6"/>
+      <rect x="-45" y="-32" width="90" height="54" rx="7" fill="#14213d"/>
+      <circle cx="-22" cy="39" r="7" fill="#ffb703"/>
+      <circle cx="22" cy="39" r="7" fill="#90be6d"/>
+    </g>
+    <g id="legs" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round">
+      <path d="M-22 55 V82 H-34 M22 55 V82 H34"/>
+    </g>
+    <g id="happy" fill="none" stroke="#7CFC9A" stroke-width="4" stroke-linecap="round">
+      <path d="M-24 -10 q6 -10 12 0 M12 -10 q6 -10 12 0 M-14 5 q14 14 28 0"/>
+    </g>
+    <path id="heart" d="M0 8 C-18 -4 -12 -20 0 -10 C12 -20 18 -4 0 8 Z" fill="#ff5a5f"/>
+  </defs>
+
+  <rect width="800" height="640" rx="18" fill="#222"/>
+
+  <!-- 1: may work, or may not -->
+  <g transform="translate(10,10)">
+    <rect width="385" height="305" rx="12" fill="#fff3b0"/>
+    <text x="192" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">EXPERIMENTAL!</text>
+    <text x="192" y="62" text-anchor="middle" font-size="17" fill="#222">These features may work, or they may not.</text>
+    <g transform="translate(192,185)">
+      <use href="#legs"/><use href="#body"/>
+      <path d="M-60 5 L-92 -18 M60 5 L92 -18" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <g fill="none" stroke="#7CFC9A" stroke-width="4" stroke-linecap="round">
+        <circle cx="-18" cy="-12" r="5"/><path d="M11 -17 l12 12 M23 -17 l-12 12 M-16 10 q8 -7 16 0 t16 0"/>
+      </g>
+      <text x="-112" y="-32" font-size="42" font-weight="bold" fill="#222">?</text>
+      <text x="92" y="-32" font-size="42" font-weight="bold" fill="#222">?</text>
+    </g>
+    <text x="192" y="292" text-anchor="middle" font-size="15" fill="#555">Works on our desk. Sometimes.</text>
+  </g>
+
+  <!-- 2: Mars -->
+  <g transform="translate(405,10)">
+    <rect width="385" height="305" rx="12" fill="#1d1b4b"/>
+    <text x="192" y="36" text-anchor="middle" font-size="17" fill="#fff">They may also make your pi-top reach Mars,</text>
+    <g fill="#fff">
+      <circle cx="40" cy="80" r="2"/><circle cx="110" cy="60" r="3"/><circle cx="70" cy="180" r="2"/><circle cx="330" cy="220" r="2"/>
+      <circle cx="260" cy="260" r="3"/><circle cx="200" cy="90" r="2"/><circle cx="355" cy="150" r="2"/>
+    </g>
+    <circle cx="315" cy="105" r="48" fill="#e76f51"/>
+    <circle cx="300" cy="92" r="9" fill="#c8553d"/><circle cx="332" cy="120" r="13" fill="#c8553d"/>
+    <text x="315" y="178" text-anchor="middle" font-size="16" fill="#e76f51" font-weight="bold">MARS</text>
+    <g transform="translate(155,180) rotate(38)">
+      <path d="M-30 55 Q-20 105 -8 80 Q0 135 10 80 Q22 105 30 55 Z" fill="#ffb703" stroke="#fb5607" stroke-width="5"/>
+      <use href="#body"/><use href="#happy"/>
+    </g>
+    <text x="192" y="292" text-anchor="middle" font-size="15" fill="#cfd2ff">Battery not rated for interplanetary travel.</text>
+  </g>
+
+  <!-- 3: elope with an AI -->
+  <g transform="translate(10,325)">
+    <rect width="385" height="305" rx="12" fill="#ffd6e0"/>
+    <text x="192" y="36" text-anchor="middle" font-size="17" fill="#222">or run away and elope</text>
+    <text x="192" y="60" text-anchor="middle" font-size="17" fill="#222">to marry a sentient A.I.</text>
+    <g transform="translate(108,185)">
+      <use href="#legs"/><use href="#body"/><use href="#happy"/>
+      <path d="M-26 -45 h34 v-30 h-34 z M-36 -45 h54" fill="#222" stroke="#222" stroke-width="4"/>
+    </g>
+    <g transform="translate(282,185)">
+      <path d="M-45 -30 Q-75 30 -62 70 L-40 40 Z" fill="#fff" stroke="#999" stroke-width="3"/>
+      <path d="M45 -30 Q75 30 62 70 L40 40 Z" fill="#fff" stroke="#999" stroke-width="3"/>
+      <rect x="-45" y="-45" width="90" height="100" rx="42" fill="#cdb4db" stroke="#222" stroke-width="4"/>
+      <circle cx="0" cy="-8" r="22" fill="#14213d"/><circle cx="0" cy="-8" r="9" fill="#ff5a5f"/><circle cx="4" cy="-12" r="3" fill="#fff"/>
+      <path d="M-14 28 q14 12 28 0" fill="none" stroke="#222" stroke-width="4" stroke-linecap="round"/>
+      <use href="#legs"/>
+    </g>
+    <use href="#heart" transform="translate(195,135) scale(2)"/>
+    <use href="#heart" transform="translate(172,100)"/>
+    <use href="#heart" transform="translate(222,92) scale(1.3)"/>
+    <text x="192" y="292" text-anchor="middle" font-size="15" fill="#7a3b50">We were not invited.</text>
+  </g>
+
+  <!-- 4: crypto mining babies -->
+  <g transform="translate(405,325)">
+    <rect width="385" height="305" rx="12" fill="#caf0c8"/>
+    <text x="192" y="36" text-anchor="middle" font-size="17" fill="#222">and have little</text>
+    <text x="192" y="60" text-anchor="middle" font-size="17" fill="#222">crypto mining babies.</text>
+    <g transform="translate(80,190) scale(.68)"><use href="#legs"/><use href="#body"/><use href="#happy"/></g>
+    <g transform="translate(192,215) scale(.55)"><use href="#legs"/><use href="#body"/><use href="#happy"/></g>
+    <g transform="translate(305,190) scale(.68)"><use href="#legs"/><use href="#body"/><use href="#happy"/></g>
+    <g stroke-linecap="round" fill="none">
+      <path d="M125 200 L155 130 M352 200 L370 125" stroke="#8d5524" stroke-width="7"/>
+      <path d="M130 130 Q158 116 180 142 M345 130 Q372 112 383 135" stroke="#555" stroke-width="7"/>
+    </g>
+    <g fill="#ffd60a" stroke="#b8860b" stroke-width="3">
+      <circle cx="45" cy="255" r="15"/><circle cx="68" cy="262" r="15"/><circle cx="250" cy="258" r="15"/><circle cx="192" cy="112" r="17"/>
+    </g>
+    <g text-anchor="middle" font-weight="bold" font-size="17" fill="#7a5c00">
+      <text x="45" y="261">¤</text><text x="68" y="268">¤</text><text x="250" y="264">¤</text><text x="192" y="118">¤</text>
+    </g>
+    <text x="192" y="292" text-anchor="middle" font-size="15" fill="#2d5a2b">They do not call. They do not write.</text>
+  </g>
+</svg>
