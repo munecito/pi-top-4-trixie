@@ -3,8 +3,8 @@
 You get pi-top's software **from pi-top**, and our scripts change that copy on your own device. Nothing of pi-top's packages is shared
 here. Please do not share the changed packages that you build (see [NOTICE](NOTICE)).
 
-**Experimental.** These steps are written down from the one pi-top [4] we set up. They have not been run from start to end on a clean card,
-so expect a bump or two and tell us about it.
+**Experimental.** We ran steps 1 to 5 once on a freshly written card, on the one pi-top [4] we have, and it worked after one fix to the
+installer. The optional parts were not part of that run. Expect a bump or two and tell us about it.
 
 ## You need
 
@@ -60,6 +60,8 @@ apt-get download pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,c
 ```
 
 ## 4. Run our installer
+
+It downloads a lot, so give it several minutes.
 
 ```bash
 bash ~/pi-top-4-trixie/install.sh

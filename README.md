@@ -57,7 +57,7 @@ Fixed so that it behaves on Trixie:
 
 **[How to try it yourself](INSTALL.md).** You get pi-top's software from pi-top, and our scripts in [`trixie/`](trixie/) change that copy on
 your own device. [The technical notes](HANDOVER.md) explain what each one does. After you have fetched pi-top's packages, one command does our
-part. We have not yet tried it on a second, clean card.
+part. We have tried that once on a freshly written card.
 
 **Use a spare card**, so that your original one stays as the way back. Your future self will thank you.
 

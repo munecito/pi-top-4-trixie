@@ -137,9 +137,12 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
 The comic `docs/experimental.svg` and the warning above it repeat the menu's disclaimer (`trixie/menu-bluetooth-page.py`): change them together.
 The gadget in it is made up, on purpose not a picture of the pi-top [4].
 `INSTALL.md` is the guide for other people: they get the packages from pi-top and only our scripts from here. On 25 December 2026 the
-download names and `relax.sh` were checked on the device; the whole guide has not been run on a clean card. Keep it in step with `trixie/`.
+download names and `relax.sh` were checked on the device. Keep it in step with `trixie/`.
 `install.sh` does everything after the download in one command (not the hotspot or Further). Run on 25 December 2026 on the already set up
-device: it finished and the device came back as before. Not run on a clean card.
+device: it finished and the device came back as before. **Clean-card test, 25 December 2026:** the card was written again with a
+fresh Trixie Lite and `INSTALL.md` steps 1 to 5 were followed. The installer stopped once (no `python3-pil`), now fixed in `install.sh`; the
+fixed script itself has not run on a fresh system. Menu, Temperature, Fan, Wi-Fi off and on, Bluetooth and the EXPERIMENTAL section worked on
+the screen. Hotspot and Further were not installed.
 
 ## Sources and licences
 
