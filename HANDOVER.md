@@ -60,7 +60,7 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
 - **Pong** (`pong-fix.py`): the original can lose the ball and give no new one. The simulation `pong-test.py` lost the ball in 334 of 2000
   matches before the fix and in 0 of 2000 after.
 - **Wi-Fi on/off** in Settings (`menu-wifi-toggle.py`, uses `nmcli radio wifi`). Tested 25 December 2026 by running its code: off, then on,
-  and the normal Wi-Fi came back. Not yet tried from the screen, or with the hotspot on. Off cuts SSH.
+  and the normal Wi-Fi came back. Also used from the screen. Not yet tried with the hotspot on. Off cuts SSH.
 - **Bluetooth on/off** in Settings (`menu-bluetooth-toggle.py`). The pairing page (Bluetooth icon on the first page) turns Bluetooth on again.
   The icon shows even when Bluetooth is off.
 - **Bluetooth Encrypted GATT** (`menu-encryption-fix.py`): the original restarts Further even when it is switched off.
@@ -155,11 +155,19 @@ Comitup (a setup page on a phone), which stays a possible later step.
 again: each time the pi-top came back by itself, in 4 to 37 seconds. Odd characters and accents in names and passwords are kept. The page
 was tested on a copy of the menu with pretend networks.
 
-**Tried on the screen:** a new network with the right password, twice, once with no saved network left; joining a saved one; a wrong password
-(it said so, but going back was spoiled by the clash above).
+**Done by hand on the screen, no need to repeat** (25 December 2026, confirmed in the pi-top's log): a new network with the right password,
+three times, once with no saved network left; a wrong password, and the earlier network came back 8 seconds after the refusal; joining a
+saved network; Forget.
 
-**Still to try on the screen:** going back after a wrong password, Forget, an open network, connecting by itself after a restart, with Wi-Fi
-off, and with the hotspot on.
+**Still to try on the screen, only these four:**
+
+1. An open network.
+2. Connecting by itself after a restart, with a network that was joined on this page.
+3. Opening the page with Wi-Fi off: it should say so.
+4. Choosing a network with the hotspot on: it should ask to switch the hotspot off first.
+
+**Seen once, cause unknown:** about a minute after going from one network back to the other, the pi-top could not be reached from the PC for
+about 4 minutes, although it reported being connected. It could be reached again after Wi-Fi was switched off and on from the menu.
 
 ## README
 
