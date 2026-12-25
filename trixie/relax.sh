@@ -17,6 +17,7 @@ for d in orig/pi-topd_* orig/python3-pitop-* orig/pt-miniscreen_* orig/further-l
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-temperature-page.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-dns-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-bluetooth-page.py b/$n  # also needs pitop-bluetooth and its service
+  [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-tailscale-page.py b/$n  # also needs pitop-tailscale; after menu-bluetooth-page.py
   [ $n = further-link ] &&python3 ~/pitop-work/further-dbus-fix.py b/$n
   dpkg-deb --root-owner-group -Zxz -b b/$n new/ >/dev/null
 done

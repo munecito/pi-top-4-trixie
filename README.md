@@ -49,7 +49,8 @@ New in pi-top's menu:
 - **Wi-Fi on/off** and **Bluetooth on/off** switches
 - **EXPERIMENTAL** section: join a Wi-Fi network (choose it and enter its password with the four buttons, or forget a saved
   one; the password is shown while you type), pair a phone, earphones or a mouse, choose where the sound goes, and change the
-  volume (you have been warned)
+  volume (you have been warned). With [Tailscale](INSTALL.md#optional-tailscale) installed: sign the pi-top in to your own
+  account by scanning a code with your phone
 
 Fixed so that it behaves on Trixie:
 

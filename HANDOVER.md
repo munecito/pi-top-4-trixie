@@ -136,8 +136,23 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
 cut off) and Join network (the Wi-Fi symbol) are drawn by our scripts and animated. Installed and tested on a copy of the menu; not yet confirmed
 on the screen.
 
-**Idea, not started:** Tailscale with a menu item, so that each owner can add the pi-top to their own account (a sign-in QR code on the
-small screen may work). Nothing installed.
+## Tailscale (experimental)
+
+EXPERIMENTAL section, "Tailscale", between Join network and Devices: sign in by scanning a QR code with a phone, switch off and on, sign out.
+
+- Installed on the test device on 26 December 2026: `tailscale` 1.106.6 from Tailscale's own store (`debian/trixie`, the device is
+  `ID=debian`, arm64) and `python3-qrcode` 8.2 from Debian. **Not signed in to any account.** Optional for others (`INSTALL.md`).
+- `trixie/pitop-tailscale.py`, installed as `/usr/local/bin/pitop-tailscale`: `status`, `login [new]`, `on`, `off`, `logout`, answers in
+  JSON. `login` leaves `tailscale up` running for 10 minutes and returns the sign-in address.
+- `trixie/menu-tailscale-page.py`: the page and its icon. The code is drawn with 2 dots a square (29 squares for a 47 character address).
+  It also patches `app.py` so that the screensaver does not cover the code for 5 minutes (the screen still dims).
+- **Tested:** all buttons and messages on a copy of the menu with pretend answers; on the device the menu starts, a real sign-in address
+  arrives and is still there 20 seconds later, no failed services. Nothing has been signed in by hand yet.
+- **Next job, by hand:** open the page on the screen; scan the code with a phone (also once the screen has dimmed); the screensaver staying
+  away; switch off and on; sign out. After signing in: DNS still works with the Cloudflare switch on and off, the hotspot still works, and
+  Tailscale comes back after a restart.
+- **Check while doing it:** "Sign in" shows again a code that was started earlier and not used. One started during the install test was still
+  pending an hour later. If such a code is refused by the phone, O gets a new one; "Sign in" should then always ask for a new one.
 
 ## Join network (experimental)
 

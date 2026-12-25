@@ -88,6 +88,27 @@ The small screen should show pi-top's menu.
 the last character. A saved network offers **Join** or **Forget**; the one in use cannot be forgotten. The password stays visible while you type. If joining fails, the pi-top goes back to the network it was on. It does not
 cover hidden networks or ones that ask for a user name, and the hotspot must be off.
 
+## Optional: Tailscale
+
+**Experimental menu page; Tailscale itself is not ours or pi-top's.** [Tailscale](https://tailscale.com/) lets you reach your pi-top from
+anywhere, through your own account. Install it from Tailscale's own package store (these are the Debian Trixie commands from
+[their download page](https://pkgs.tailscale.com/stable/)), plus one small package that draws the QR code:
+
+```bash
+sudo mkdir -p --mode=0755 /usr/share/keyrings
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg > /dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt-get update && sudo apt-get install -y tailscale python3-qrcode
+```
+
+Then, on the small screen: **EXPERIMENTAL** → **Tailscale** → **Sign in**, scan the code with your phone and sign in to **your** account.
+The same page switches Tailscale off and on, and signs out.
+
+- Tailscale asks you to sign in again after some months (180 days unless you chose otherwise). To stop that for this pi-top, open
+  [your machines](https://login.tailscale.com/admin/machines) and choose **Disable key expiry** for it.
+- Whatever your Tailscale access rules let through can reach the pi-top's SSH, and Further while it is switched on (it has no password).
+- Anyone who can press the buttons can sign it out, or sign it in to their own account. **Sign out before you give the pi-top away.**
+
 ## Optional: Wi-Fi hotspot
 
 ```bash
