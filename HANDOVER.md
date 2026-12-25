@@ -130,5 +130,5 @@ Checked 25 December 2026. Nothing was updated.
 ## Sources and licences
 
 pi-top's code: https://github.com/pi-top/pi-topd, https://github.com/pi-top/pi-top-4-Miniscreen,
-https://github.com/pi-top/pi-top-Python-SDK. GitHub shows no licence for the first two: link to them, do not copy their code here. The SDK is
-Apache 2.0.
+https://github.com/pi-top/pi-top-Python-SDK. The installed packages mark `pi-topd`, the SDK, `further-link` and `wifi-ap-sta` as Apache 2.0, and
+`pt-miniscreen` (the menu) as proprietary: link to it, do not copy its code here. This repository is Apache 2.0 (see `NOTICE`).

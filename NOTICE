@@ -1,0 +1,12 @@
+pi-top [4] on Trixie
+Copyright 2026 munecito
+
+The original work in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Some scripts in trixie/ contain short lines from pi-top's software (Copyright CEED Ltd.). They are there only to find the place to change.
+Those lines stay under their own licence, and the licence of this repository gives no rights to them. In particular, pi-top marks its
+small-screen menu (pt-miniscreen) as proprietary.
+
+This repository does not include pi-top's packages. Do not share the packages that trixie/relax.sh builds on your device.
+
+This is not an official pi-top project.

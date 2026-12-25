@@ -16,3 +16,7 @@ There is no one-step installer. The scripts in [`trixie/`](trixie/) change pi-to
 **Use a spare card**, so that your original one stays as the way back.
 
 This is not an official pi-top project. pi-top's own software is at https://github.com/pi-top.
+
+## Licence
+
+[Apache 2.0](LICENSE) for the original work here. See [NOTICE](NOTICE) about the lines from pi-top's software.
