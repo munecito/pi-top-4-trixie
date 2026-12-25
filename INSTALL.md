@@ -24,6 +24,9 @@ Type the commands below on the pi-top, over SSH, in order.
 Trixie may queue an update of the Raspberry Pi's bootloader on the first start. It is written to the board, so it would affect your original
 card too. This stops it from being queued again at later starts, and cancels the one already waiting:
 
+You do not need the update for anything here. We later installed it on our pi-top (November 2026 version) and found nothing broken so far,
+but we have not checked the power button or our original card with it.
+
 ```bash
 sudo systemctl disable --now rpi-eeprom-update
 sudo rpi-eeprom-update -r
