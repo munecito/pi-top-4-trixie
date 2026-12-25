@@ -26,7 +26,6 @@ sudo apt-get update
 sudo apt-get install -y git
 git clone https://github.com/munecito/pi-top-4-trixie.git ~/pi-top-4-trixie
 mkdir -p ~/pitop-work/orig
-cp ~/pi-top-4-trixie/trixie/* ~/pitop-work/
 ```
 
 ## 2. Add pi-top's package store
@@ -53,57 +52,26 @@ EOF
 sudo apt-get update
 ```
 
-## 3. Get pi-top's parts and change them
+## 3. Get pi-top's parts
 
 ```bash
 cd ~/pitop-work/orig
 apt-get download pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,common,core,display,keyboard,miniscreen,pma,system}
-bash ~/pitop-work/relax.sh
 ```
 
-We tested `pi-topd` 5.7.0, `pt-miniscreen` 7.13.0, the Python SDK 0.35.0 and `further-link` 5.11.2. If pi-top has released newer ones, a
-script may stop because the line it wants to change is no longer there.
-
-## 4. Install
+## 4. Run our installer
 
 ```bash
-cd ~/pitop-work
-sudo apt-get install --no-install-recommends ./new/pi-topd_* ./new/python3-pitop-* ./new/pt-miniscreen_*
-sudo raspi-config nonint do_i2c 0
+bash ~/pi-top-4-trixie/install.sh
 ```
 
-## 5. Add the helpers for the menu (fan and Bluetooth)
+[The script](install.sh) changes your copy of pi-top's packages, installs them and adds the fan and Bluetooth helpers. Read it first if you
+like. The **EXPERIMENTAL** Bluetooth part is very flaky. You read the warning.
 
-The **EXPERIMENTAL** Bluetooth part is very flaky. You read the warning.
+We tested `pi-topd` 5.7.0, `pt-miniscreen` 7.13.0, the Python SDK 0.35.0 and `further-link` 5.11.2. If pi-top has released newer ones, the
+installer may stop because the line it wants to change is no longer there.
 
-```bash
-cd ~/pitop-work
-sudo apt-get install --no-install-recommends bluez-alsa-utils libasound2-plugin-bluez
-sudo install -m 755 fan-floor.py /usr/local/bin/pitop-fan-floor
-sudo install -m 755 pitop-bluetooth.py /usr/local/bin/pitop-bluetooth
-sudo install -m 644 pitop-fan-floor@.service pitop-bt-sound.service /etc/systemd/system/
-sudo install -D -m 644 bluetooth-audio.conf /etc/systemd/system/bluetooth.service.d/20-audio.conf
-sudo install -D -m 644 bluealsa-aplay-buffer.conf /etc/systemd/system/bluealsa-aplay.service.d/buffer.conf
-sudo systemctl daemon-reload
-sudo systemctl enable pitop-bt-sound
-```
-
-## 6. Restart
-
-`pi-topd` adds a line for the small screen to `/boot/firmware/config.txt`, and can remove an empty `[all]` heading at the end while doing
-so. Look at the end of the file:
-
-```bash
-tail -n 5 /boot/firmware/config.txt
-```
-
-If there is no `[all]` line after the last heading such as `[cm5]`, add it, so that lines you add later count for your Pi:
-
-```bash
-echo "[all]" | sudo tee -a /boot/firmware/config.txt
-```
-
-Then:
+## 5. Restart
 
 ```bash
 sudo reboot

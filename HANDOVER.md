@@ -138,6 +138,8 @@ The comic `docs/experimental.svg` and the warning above it repeat the menu's dis
 The gadget in it is made up, on purpose not a picture of the pi-top [4].
 `INSTALL.md` is the guide for other people: they get the packages from pi-top and only our scripts from here. On 25 December 2026 the
 download names and `relax.sh` were checked on the device; the whole guide has not been run on a clean card. Keep it in step with `trixie/`.
+`install.sh` does everything after the download in one command (not the hotspot or Further). Run on 25 December 2026 on the already set up
+device: it finished and the device came back as before. Not run on a clean card.
 
 ## Sources and licences
 

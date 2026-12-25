@@ -56,8 +56,8 @@ Fixed so that it behaves on Trixie:
 ## Before you try it
 
 **[How to try it yourself](INSTALL.md).** You get pi-top's software from pi-top, and our scripts in [`trixie/`](trixie/) change that copy on
-your own device. [The technical notes](HANDOVER.md) explain what each one does. There is no one-step installer yet, and we have not tried
-the steps again on a second, clean card.
+your own device. [The technical notes](HANDOVER.md) explain what each one does. After you have fetched pi-top's packages, one command does our
+part. We have not yet tried it on a second, clean card.
 
 **Use a spare card**, so that your original one stays as the way back. Your future self will thank you.
 
