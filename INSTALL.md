@@ -107,6 +107,8 @@ The same page switches Tailscale off and on, and signs out.
 - Tailscale asks you to sign in again after some months (180 days unless you chose otherwise). To stop that for this pi-top, open
   [your machines](https://login.tailscale.com/admin/machines) and choose **Disable key expiry** for it.
 - Whatever your Tailscale access rules let through can reach the pi-top's SSH, and Further while it is switched on (it has no password).
+- If your Tailscale network has its own DNS servers that override local ones, they are used instead of the menu's **Cloudflare DNS** while
+  Tailscale is on, even though the menu shows Cloudflare as on.
 - Anyone who can press the buttons can sign it out, or sign it in to their own account. **Sign out before you give the pi-top away.**
 
 ## Optional: Wi-Fi hotspot

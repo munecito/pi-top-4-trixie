@@ -19,7 +19,7 @@ Tested on one pi-top [4] with a Raspberry Pi 4 (8 GB), Raspberry Pi OS Trixie Li
 the power button; pi-top's menu with Hello, Pong, Cloudflare DNS, SSH, the System and Network pages, the Wi-Fi hotspot and the Bluetooth
 on/off item. LED Flashing and Distance start and stop without the kit's parts.
 
-**Experimental:** Bluetooth headphones, phone and mouse; joining a Wi-Fi network from the small screen.
+**Experimental:** Bluetooth headphones, phone and mouse; joining a Wi-Fi network from the small screen; Tailscale.
 
 **Not done or not tested:**
 
@@ -146,13 +146,16 @@ EXPERIMENTAL section, "Tailscale", between Join network and Devices: sign in by 
   JSON. `login` leaves `tailscale up` running for 10 minutes and returns the sign-in address.
 - `trixie/menu-tailscale-page.py`: the page and its icon. The code is drawn with 2 dots a square (29 squares for a 47 character address).
   It also patches `app.py` so that the screensaver does not cover the code for 5 minutes (the screen still dims).
-- **Tested:** all buttons and messages on a copy of the menu with pretend answers; on the device the menu starts, a real sign-in address
-  arrives and is still there 20 seconds later, no failed services. Nothing has been signed in by hand yet.
-- **Next job, by hand:** open the page on the screen; scan the code with a phone (also once the screen has dimmed); the screensaver staying
-  away; switch off and on; sign out. After signing in: DNS still works with the Cloudflare switch on and off, the hotspot still works, and
-  Tailscale comes back after a restart.
-- **Check while doing it:** "Sign in" shows again a code that was started earlier and not used. One started during the install test was still
-  pending an hour later. If such a code is refused by the phone, O gets a new one; "Sign in" should then always ask for a new one.
+- **Tested before signing in:** all buttons and messages on a copy of the menu with pretend answers.
+- **Done by hand on the device, no need to repeat** (26 December 2026, checked over SSH where possible): sign in by scanning the code (a code
+  started about 20 minutes earlier and not used was still accepted, so "Sign in" keeps showing it); the screen dims and the code stays, with no
+  screensaver, for 2 minutes; switch off and on without a new sign-in; names resolve with the Cloudflare switch on and off; the hotspot with
+  Tailscale on (a phone loaded a page); Tailscale comes back after a restart; sign out, after which DNS is NetworkManager's again; "Sign in"
+  after that gives a new code. Signed out at the end.
+- **Cloudflare and Tailscale:** if the owner's Tailscale network sets its own DNS servers to override local ones, they win: the menu shows
+  Cloudflare DNS as on, but it is not used until Tailscale is off. Switching it then leaves a "resolv.conf overwritten" health warning, gone
+  after a restart. A Tailscale network without its own DNS servers was not tried.
+- Not tested: scanning a code after the screen has dimmed, and a network where new devices need approval.
 
 ## Join network (experimental)
 
