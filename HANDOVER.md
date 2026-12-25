@@ -132,6 +132,36 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
   https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
 
+## Next job: join a Wi-Fi network from the small screen (experimental)
+
+Decided 25 December 2026. Not started. A menu page lists the networks, and the password is entered with the four buttons, so that an unknown
+network needs no cable and no card rewrite. Chosen over Comitup (a setup page on a phone), which stays a possible later step.
+
+**Parts**
+
+- `trixie/pitop-wifi.py`, installed as `/usr/local/bin/pitop-wifi` (like `pitop-bluetooth`): `scan` prints the networks as JSON (name once,
+  strongest first, saved or open marked); `join NAME` reads the password from standard input and uses `nmcli`.
+- `trixie/menu-wifi-join-page.py`: a "Join network" page under Settings, next to the Wi-Fi switch: warning, list, password, result with the
+  address.
+- Add both to `relax.sh`, `install.sh`, `INSTALL.md` and the README.
+
+**Password entry (proposal):** up and down change the character, select adds it, cancel deletes (on an empty password it leaves). Choosing the
+character group (abc, ABC, 123, symbols) and "done" are entries in the same wheel. The typed text stays visible, to catch mistakes.
+
+**Rules**
+
+- The password never goes on a command line, into a log or into this repository.
+- A failed join must bring back the network that was connected before.
+- Not covered: hidden networks and networks that need a user name.
+- `pt-miniscreen` is proprietary: build on its parts from our own script, do not copy its code here.
+
+**Order**
+
+1. Find out on the device how a page of our own can get all four buttons. If it cannot, stop and reconsider.
+2. Write the helper and test it over SSH. Keep a way back in: a failed test can cut the connection.
+3. Write the page, then try it on the screen: right password, wrong password, open network, after a restart.
+4. Check it with the Wi-Fi switched off and with the hotspot on (one radio).
+
 ## README
 
 The comic `docs/experimental.svg` and the warning above it repeat the menu's disclaimer (`trixie/menu-bluetooth-page.py`): change them together.
