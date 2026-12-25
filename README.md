@@ -43,7 +43,7 @@ New in pi-top's menu:
 
 - **Temperature** on the main screen, with its own page under System
 - **Fan** setting: Auto, Medium or High
-- **Bluetooth on/off** switch
+- **Wi-Fi on/off** and **Bluetooth on/off** switches
 - **EXPERIMENTAL** section: pair a phone, earphones or a mouse, choose where the sound goes, and change the volume (you have been warned)
 
 Fixed so that it behaves on Trixie:

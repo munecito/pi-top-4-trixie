@@ -59,6 +59,8 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
 - **Games** (`menu-user-fix.py`): the menu starts them as the desktop's user. Without a desktop it now uses user 1000.
 - **Pong** (`pong-fix.py`): the original can lose the ball and give no new one. The simulation `pong-test.py` lost the ball in 334 of 2000
   matches before the fix and in 0 of 2000 after.
+- **Wi-Fi on/off** in Settings (`menu-wifi-toggle.py`, uses `nmcli radio wifi`). Tested 25 December 2026 by running its code: off, then on,
+  and the normal Wi-Fi came back. Not yet tried from the screen, or with the hotspot on. Off cuts SSH.
 - **Bluetooth on/off** in Settings (`menu-bluetooth-toggle.py`). The pairing page (Bluetooth icon on the first page) turns Bluetooth on again.
   The icon shows even when Bluetooth is off.
 - **Bluetooth Encrypted GATT** (`menu-encryption-fix.py`): the original restarts Further even when it is switched off.
@@ -118,10 +120,13 @@ radio stays the same.
 
 ## Firmware
 
-Checked 25 December 2026. Nothing was updated.
+Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
 
 - **Raspberry Pi bootloader:** Trixie's service `rpi-eeprom-update` may queue an update on the first start. It is written to the board, not the
   card, so it also affects the original card. To cancel before restarting: `sudo rpi-eeprom-update -r`.
+  **Updated on the test device on 25 December 2026**, from 25 January 2022 to 17 November 2026, with `sudo rpi-eeprom-update -a` and a
+  restart. Settings were kept; no failed services; small screen service, Wi-Fi, sound cards, I2C, SPI, battery and charging reported as
+  before. Not yet checked: the power button, a full power-off with the charger out, and the original card. The automatic service stays off.
 - pi-top asks for `WAKE_ON_GPIO=0` and `POWER_OFF_ON_HALT=1` on some Pi 4 boards. Power-off worked here without changing them.
 - **pi-top [4] hub:** 5.4 on board version 9 here; newest is 5.6 for boards 9 and 10
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:

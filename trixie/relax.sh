@@ -9,6 +9,7 @@ for d in orig/pi-topd_* orig/python3-pitop-* orig/pt-miniscreen_* orig/further-l
   [ $n = python3-pitop-miniscreen ] && python3 ~/pitop-work/screen-pin-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-user-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-bluetooth-toggle.py b/$n
+  [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-wifi-toggle.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/pong-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-encryption-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-fan-item.py b/$n  # also needs fan-floor.py and its service installed
