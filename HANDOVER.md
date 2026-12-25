@@ -126,15 +126,15 @@ Checked 25 December 2026. Only the Raspberry Pi bootloader was updated.
   card, so it also affects the original card. To cancel before restarting: `sudo rpi-eeprom-update -r`.
   **Updated on the test device on 25 December 2026**, from 25 January 2022 to 17 November 2026, with `sudo rpi-eeprom-update -a` and a
   restart. Settings were kept; no failed services; small screen service, Wi-Fi, sound cards, I2C, SPI, battery and charging reported as
-  before. Not yet checked: the power button, a full power-off with the charger out, and the original card. The automatic service stays off.
+  before. The power button and a full power-off with the charger out were checked over later restarts (26 December 2026). The original card
+  still starts after the update, with no failed services and pi-top's services running (26 December 2026). The automatic service stays off.
 - pi-top asks for `WAKE_ON_GPIO=0` and `POWER_OFF_ON_HALT=1` on some Pi 4 boards. Power-off worked here without changing them.
 - **pi-top [4] hub:** 5.4 on board version 9 here; newest is 5.6 for boards 9 and 10
   (https://github.com/pi-top/pi-top-Firmware-Updater). Its listed change is a deep sleep after 10 days unused. Some people could not install it:
   https://forum.pi-top.com/t/unable-to-upgrade-firmware-for-pt4-hub/2709.
 
 **Icons** (25 December 2026): EXPERIMENTAL (vessels that bubble and foam), Devices (our own bold Bluetooth sign; pi-top's 29 pixel one was
-cut off) and Join network (the Wi-Fi symbol) are drawn by our scripts and animated. Installed and tested on a copy of the menu; not yet confirmed
-on the screen.
+cut off) and Join network (the Wi-Fi symbol) are drawn by our scripts and animated. Installed, tested on a copy of the menu and looked at on the screen.
 
 ## Tailscale (experimental)
 
@@ -169,7 +169,7 @@ Comitup (a setup page on a phone), which stays a possible later step.
 - A new network connects by itself only after it has worked once. After a success, older saved entries for the same network are deleted.
   After a failure the new entry is deleted and the earlier network is connected again.
 - `trixie/menu-wifi-join-page.py`: the page and its animated Wi-Fi icon (`trixie/menu-bluetooth-page.py` puts it in the section, so it runs after).
-  Tested on a copy of the menu and installed on the test device after the move; not yet looked at on the screen. The menu always leaves a page on X, so the script also adds a small hook to `root.py`: a page
+  Tested on a copy of the menu and installed on the test device after the move; looked at on the screen. The menu always leaves a page on X, so the script also adds a small hook to `root.py`: a page
   with a method `handle_button_event` gets every button first, and returns True when the menu should do nothing more.
 - Saved networks offer Join or Forget (No is chosen first). Saved ones out of reach are listed too, with Forget only. The connected one
   cannot be forgotten.
