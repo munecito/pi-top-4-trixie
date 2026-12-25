@@ -1,6 +1,6 @@
 # Technical notes: pi-top [4] on Trixie
 
-State on 25 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
+State on 26 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
 
 ## Decisions
 
@@ -141,7 +141,7 @@ cut off) and Join network (the Wi-Fi symbol) are drawn by our scripts and animat
 EXPERIMENTAL section, "Tailscale", between Join network and Devices: sign in by scanning a QR code with a phone, switch off and on, sign out.
 
 - Installed on the test device on 26 December 2026: `tailscale` 1.106.6 from Tailscale's own store (`debian/trixie`, the device is
-  `ID=debian`, arm64) and `python3-qrcode` 8.2 from Debian. **Not signed in to any account.** Optional for others (`INSTALL.md`).
+  `ID=debian`, arm64) and `python3-qrcode` 8.2 from Debian. **Signed out** after the tests. Optional for others (`INSTALL.md`).
 - `trixie/pitop-tailscale.py`, installed as `/usr/local/bin/pitop-tailscale`: `status`, `login [new]`, `on`, `off`, `logout`, answers in
   JSON. `login` leaves `tailscale up` running for 10 minutes and returns the sign-in address.
 - `trixie/menu-tailscale-page.py`: the page and its icon. The code is drawn with 2 dots a square (29 squares for a 47 character address).

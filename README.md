@@ -37,7 +37,7 @@ That is the only machine this has been tried on.
 
 - **Works:** small screen, buttons, pi-top's menu, battery level, fan, speaker, power button, Wi-Fi hotspot.
 - **Experimental and flaky:** Bluetooth headphones, phone and mouse. Very flaky. You read the warning.
-- **Experimental:** joining a Wi-Fi network from the small screen.
+- **Experimental:** joining a Wi-Fi network, and signing in to Tailscale, from the small screen.
 - **Not tested:** monitor, desktop, VNC, the kit demos with their parts.
 
 ## What we added
