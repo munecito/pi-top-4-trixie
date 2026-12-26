@@ -48,7 +48,7 @@ New in pi-top's menu:
 - **Temperature** on the main screen, with its own page under System
 - **Fan** setting: Auto, Medium or High
 - **Wi-Fi on/off** and **Bluetooth on/off** switches
-- **EXPERIMENTAL** section (you have been warned):
+- $\color{orange}{\textsf{\textbf{EXPERIMENTAL}}}$ section (you have been warned):
   - Join a Wi-Fi network: choose it and enter its password with the four buttons (the password is shown while you type)
   - Forget a saved Wi-Fi network
   - Pair a phone, earphones or a mouse
