@@ -19,6 +19,7 @@ for d in orig/pi-topd_* orig/python3-pitop-* orig/pt-miniscreen_* orig/further-l
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-display-reset-fix.py b/$n
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-bluetooth-page.py b/$n  # also needs pitop-bluetooth and its service
   [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-tailscale-page.py b/$n  # also needs pitop-tailscale; after menu-bluetooth-page.py
+  [ $n = pt-miniscreen ] && python3 ~/pitop-work/menu-update-check-page.py b/$n  # also needs pitop-update-check; after menu-tailscale-page.py
   [ $n = further-link ] &&python3 ~/pitop-work/further-dbus-fix.py b/$n
   dpkg-deb --root-owner-group -Zxz -b b/$n new/ >/dev/null
 done

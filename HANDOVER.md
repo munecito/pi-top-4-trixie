@@ -1,6 +1,6 @@
 # Technical notes: pi-top [4] on Trixie
 
-State on 26 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
+State on 27 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
 
 ## Decisions
 
@@ -197,6 +197,26 @@ hotspot) was joined without being asked for a password.
 
 **Seen once, cause unknown:** about a minute after going from one network back to the other, the pi-top could not be reached from the PC for
 about 4 minutes, although it reported being connected. It could be reached again after Wi-Fi was switched off and on from the menu.
+
+## Check update (experimental)
+
+EXPERIMENTAL section, "Check update", above Devices. Written, installed and tested on the test device on 27 December 2026.
+
+- `trixie/pitop-update-check.py`, installed as `/usr/local/bin/pitop-update-check` (needs root): `apt-get update`, `apt-get -s full-upgrade`
+  and `apt-cache policy` for pi-top's packages. Its last line is the answer in JSON; an answer without it counts as not finished. Reasons go to
+  `/var/log/pitop-update-check.txt`. It installs nothing.
+- `apt-get update` needs `APT::Update::Error-Mode=any`: without it, it succeeds offline and the old lists pass for new ones. "Connect to the
+  internet first" means that no package store answered within 15 seconds. That is asked before `apt-get update`: with Wi-Fi switched
+  off, the update waited 2 minutes 42 seconds, until Wi-Fi was back, and then answered SAFE (27 December 2026).
+- pi-top's store is asked too, so a newer pi-top package shows even when apt holds it back (its version limits).
+- The verdict's rules are at the top of the script and in `judge()`; `trixie/update-check-test.py` tests them with pretend apt output.
+  They are a judgement, not a proof: WAIT and LOOK FIRST have never been seen with real updates.
+- `trixie/menu-update-check-page.py`: the page and its icon (two arrows going round). It only adds its own entry to the list of pages, so
+  items that others add to the section can stay.
+- **Tested on the device:** all answers and messages on a copy of the menu; a real check (SAFE, nothing waiting, 9 seconds); offline with
+  `sudo unshare -n pitop-update-check` (the checker alone gets no network); `relax.sh` rebuilt the packages with the item in them.
+- **Done by hand on the screen, no need to repeat** (27 December 2026): the check online, and with Wi-Fi off after the fix. It works.
+  The icon was changed after that; its drawing is the one the owner uses in their own backup project.
 
 ## README
 

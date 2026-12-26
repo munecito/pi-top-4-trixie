@@ -88,6 +88,31 @@ The small screen should show pi-top's menu.
 the last character. A saved network offers **Join** or **Forget**; the one in use cannot be forgotten. The password stays visible while you type. If joining fails, the pi-top goes back to the network it was on. It does not
 cover hidden networks or ones that ask for a user name, and the hotspot must be off.
 
+## Checking for updates
+
+**Experimental, and not a pi-top feature.** In the menu, go to **EXPERIMENTAL**, then **Check update**, and press O. It needs the internet
+and takes from a few seconds to a few minutes. It refreshes the list of packages and does a dry run: **it installs nothing**. It shows how
+many updates are waiting for pi-top's software and for Raspberry Pi OS (other package stores count there too), the time, and one of:
+
+- **SAFE:** nothing we know of speaks against updating. It is not a promise: keep a copy of your card.
+- **LOOK FIRST:** a part that our fixes stand on would move to a new series, something would be removed, or pi-top has a newer version
+  that apt holds back.
+- **WAIT:** updating would replace one of pi-top's changed packages, remove a part we need, or move to a new series of Python.
+
+The reasons are in `/var/log/pitop-update-check.txt`. The check can also be run by hand:
+
+```bash
+sudo pitop-update-check
+```
+
+**Already installed an earlier version of this project?** Add only this item:
+
+```bash
+cd ~/pi-top-4-trixie && git pull
+sudo install -m 755 trixie/pitop-update-check.py /usr/local/bin/pitop-update-check
+sudo python3 trixie/menu-update-check-page.py "" && sudo systemctl restart pt-miniscreen
+```
+
 ## Optional: Tailscale
 
 **Experimental menu page; Tailscale itself is not ours or pi-top's.** [Tailscale](https://tailscale.com/) lets you reach your pi-top from
