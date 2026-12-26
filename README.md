@@ -57,7 +57,7 @@ New in pi-top's menu:
   - **Check update:** how many updates are waiting and whether they are likely to undo our fixes (SAFE, LOOK FIRST or WAIT). It installs
     nothing. It needs the internet, and the verdict is our best judgement, not a guarantee
     
-    $\color{orange}{\textsf{(YOU HAVE BEEN WARNED)}}$
+    $\color{orange}\boldsymbol{\mathsf{(YOU\ HAVE\ BEEN\ WARNED)}}$ 🚀🤖💸🙈🤷‍♂️💀🔥💥
 
 Fixed so that it behaves on Trixie:
 
