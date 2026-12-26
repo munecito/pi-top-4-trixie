@@ -95,8 +95,9 @@ and takes from a few seconds to a few minutes. It refreshes the list of packages
 many updates are waiting for pi-top's software and for Raspberry Pi OS (other package stores count there too), the time, and one of:
 
 - **SAFE:** nothing we know of speaks against updating. It is not a promise: keep a copy of your card.
-- **LOOK FIRST:** a part that our fixes stand on would move to a new series, something would be removed, or pi-top has a newer version
-  that apt holds back.
+- **LOOK FIRST:** a part that our fixes stand on would move to a new series, something would be removed, pi-top has a newer version
+  that apt holds back, or the Pi's firmware (`raspi-firmware`, `rpi-eeprom`) would be updated. A bootloader update is written to the board,
+  so putting the old card back does not undo it.
 - **WAIT:** updating would replace one of pi-top's changed packages, remove a part we need, or move to a new series of Python.
 
 The reasons are in `/var/log/pitop-update-check.txt`. The check can also be run by hand:

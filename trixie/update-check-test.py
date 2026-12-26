@@ -18,6 +18,8 @@ CASES = [
     ("new series of a needed part", inst("network-manager", "1.52.1-1", "1.54.0-1"), {}, "LOOK FIRST"),
     ("new kernel series", inst("linux-image-rpi-v8", "1:6.18.65-1+rpt1", "1:6.20.1-1+rpt1"), {}, "LOOK FIRST"),
     ("new 0.x version", inst("liblgpio1", "0.2.2-1~rpt1", "0.2.3-1~rpt1"), {}, "LOOK FIRST"),
+    ("new boot firmware", inst("raspi-firmware", "1:1.20260915-1", "1:1.20261001-1"), {}, "LOOK FIRST"),
+    ("new bootloader", inst("rpi-eeprom", "28.20-1", "28.21-1"), {}, "LOOK FIRST"),
     ("something removed", "Remv nano [8.4-1]\n", {}, "LOOK FIRST"),
     ("pi-top held back", "", {"pi-topd": ("5.7.0-2+trixie3", "5.8.0-1")}, "LOOK FIRST"),
     ("pi-top would be replaced", inst("pt-miniscreen", "7.13.0-1+trixie3", "7.14.0-1"),

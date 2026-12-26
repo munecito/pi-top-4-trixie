@@ -211,6 +211,8 @@ EXPERIMENTAL section, "Check update", above Devices. Written, installed and test
 - pi-top's store is asked too, so a newer pi-top package shows even when apt holds it back (its version limits).
 - The verdict's rules are at the top of the script and in `judge()`; `trixie/update-check-test.py` tests them with pretend apt output.
   They are a judgement, not a proof: WAIT and LOOK FIRST have never been seen with real updates.
+- Any update of `raspi-firmware` or `rpi-eeprom` gives LOOK FIRST (added 27 December 2026, tested with pretend output only; the test device
+  still has the earlier script).
 - `trixie/menu-update-check-page.py`: the page and its icon (two arrows going round). It only adds its own entry to the list of pages, so
   items that others add to the section can stay.
 - **Tested on the device:** all answers and messages on a copy of the menu; a real check (SAFE, nothing waiting, 9 seconds); offline with

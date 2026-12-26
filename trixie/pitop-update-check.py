@@ -29,6 +29,9 @@ NEEDED = re.compile(
 )
 # The system's Python: a new series of it moves every Python program to a new folder of libraries.
 PYTHON = re.compile(r"^(python3|python3-minimal)$")
+# The Pi's firmware: any update is worth reading about first. rpi-eeprom brings bootloaders that are written to the board,
+# so putting the old card back does not undo them.
+FIRMWARE = re.compile(r"^(raspi-firmware|rpi-eeprom)$")
 ACTION = re.compile(r"^(Inst|Remv) (\S+)(?: \[([^\]]*)\])?(?: \((\S+))?", re.M)
 
 
@@ -128,7 +131,9 @@ def judge(simulation, pitop):
             wait.append(f"The update would replace pi-top's {name} ({old} by {new}) and undo changes to it")
         else:
             system += 1
-            if old and series(old) != series(new):
+            if FIRMWARE.match(name):
+                look.append(f"New firmware: {name} {old} -> {new}")
+            elif old and series(old) != series(new):
                 if PYTHON.match(name):
                     wait.append(f"A new series of Python: {name} {old} -> {new}")
                 elif NEEDED.match(name):
