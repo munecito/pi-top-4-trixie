@@ -48,11 +48,14 @@ New in pi-top's menu:
 - **Temperature** on the main screen, with its own page under System
 - **Fan** setting: Auto, Medium or High
 - **Wi-Fi on/off** and **Bluetooth on/off** switches
-- **EXPERIMENTAL** section: join a Wi-Fi network (choose it and enter its password with the four buttons, or forget a saved
-  one; the password is shown while you type), pair a phone, earphones or a mouse, choose where the sound goes, and change the
-  volume (you have been warned). With [Tailscale](INSTALL.md#optional-tailscale) installed: sign the pi-top in to your own
-  account by scanning a code with your phone. **Check update** says how many updates are waiting and whether they are likely
-  to undo our fixes (SAFE, LOOK FIRST or WAIT); it installs nothing
+- **EXPERIMENTAL** section (you have been warned):
+  - Join a Wi-Fi network: choose it and enter its password with the four buttons (the password is shown while you type)
+  - Forget a saved Wi-Fi network
+  - Pair a phone, earphones or a mouse
+  - Choose where the sound goes, and change the volume
+  - With [Tailscale](INSTALL.md#optional-tailscale) installed: sign the pi-top in to your own account by scanning a code with your phone
+  - **Check update:** how many updates are waiting and whether they are likely to undo our fixes (SAFE, LOOK FIRST or WAIT). It installs
+    nothing
 
 Fixed so that it behaves on Trixie:
 
