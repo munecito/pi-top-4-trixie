@@ -4,7 +4,7 @@ import sys
 p = sys.argv[1] + "/usr/lib/python3/dist-packages/pitop/miniscreen/oled/core/contrib/luma/core/interface/serial.py"
 s = open(p).read()
 for old, new in [
-("import errno\nfrom time import sleep\n", "import errno\nfrom contextlib import contextmanager\nfrom threading import RLock\nfrom time import monotonic, sleep\n"),
+("import errno\nfrom time import sleep\n", "import errno\nimport logging\nfrom contextlib import contextmanager\nfrom threading import RLock\nfrom time import monotonic, sleep\n"),
 ('        self._DC = self._configure(kwargs.get("DC"))\n', '        self._DC = kwargs.get("DC")\n        self._DC_lock = RLock()\n'),
 ("    def command(self, *cmd):\n", '''    @contextmanager
     def _hold_DC(self, level):
@@ -25,7 +25,10 @@ for old, new in [
             try:
                 yield
             finally:
-                GPIO.cleanup(self._DC)
+                try:
+                    GPIO.cleanup(self._DC)
+                except Exception as e:  # seen once: "GPIO busy"; the next write claims the pin again
+                    logging.getLogger(__name__).warning(f"Screen pin not released: {e}")
 
     def command(self, *cmd):
 '''),

@@ -40,7 +40,8 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
   `sudo apt-get install --no-install-recommends ./new/*.deb`. The changed packages are not in this repository.
 - Pillow 11 no longer has `textsize()`. `trixie/pillow-fix.py` corrects the small screen package.
 - On Trixie only one program can hold a pin, and the menu held the screen's data/command pin (GPIO17) all the time, so no game or other program
-  could use the screen ("GPIO not allocated"). `trixie/screen-pin-fix.py` holds it only during each write.
+  could use the screen ("GPIO not allocated"). `trixie/screen-pin-fix.py` holds it only during each write. Releasing the pin failed once
+  ("GPIO busy") and stopped the screensaver's animation; the script now logs that and carries on. The cause is not known.
 - Programs that use the screen need a working folder where they can write (`lgpio` makes a small file there).
 - `pi-topd` adds `dtoverlay=spi1-1cs` to `config.txt` for the small screen. When it did, it removed the last, empty `[all]` heading, so lines
   added later at the end would count only for a Pi 5. Put `[all]` back by hand and check it on each new install.
