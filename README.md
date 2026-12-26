@@ -55,7 +55,7 @@ New in pi-top's menu:
   - Choose where the sound goes, and change the volume
   - With [Tailscale](INSTALL.md#optional-tailscale) installed: sign the pi-top in to your own account by scanning a code with your phone
   - **Check update:** how many updates are waiting and whether they are likely to undo our fixes (SAFE, LOOK FIRST or WAIT). It installs
-    nothing
+    nothing. It needs the internet, and the verdict is our best judgement, not a guarantee
 
 Fixed so that it behaves on Trixie:
 
