@@ -73,5 +73,3 @@ And most of all: **thank you** for keeping this project alive. It does the hard 
 If anyone would like more photos or videos, just ask.
 
 P.S. I should probably sleep more and have less fun making this thing work, but I am happy to have had Claude helping me with the coding and giving shape to my weird ideas. 😄
-
-EDIT: If you feel like reading even more of how I made the Pi-top 4 behave for this project there is a post in their forums: https://forum.pi-top.com/t/a-christmas-experiment-pi-top-4-on-raspberry-pi-os-trixie/2855
