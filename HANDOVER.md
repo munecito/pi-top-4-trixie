@@ -53,6 +53,12 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
 - Small screen test: with `pitop.miniscreen.Miniscreen`, `display_image()` takes the screen over, and pi-top's menu comes back when the
   program ends.
 
+**Newer releases on GitHub (seen 27 December 2026).** pi-top's Bookworm store had `pt-miniscreen` 7.13.0-1 and `pi-topd` 5.7.0-2, while
+GitHub had released [pt-miniscreen 7.14.0-1](https://github.com/pi-top/pi-top-4-Miniscreen/releases) (23 December) and
+[pi-topd 5.8.2-1](https://github.com/pi-top/pi-topd/releases) (16 November); the Python SDK was at 0.35.0 in the store and
+[0.36.1](https://github.com/pi-top/pi-top-Python-SDK/releases) on GitHub. "Check update" only looks at the store, so it does not report
+these. None of them has been tried here; the fixes in this repository are made for the store's versions.
+
 ## pi-top's menu
 
 `pt-miniscreen` 7.13.0-1. All of these fixes and additions are applied by `relax.sh`.
