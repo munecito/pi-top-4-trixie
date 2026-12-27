@@ -16,7 +16,7 @@ Tested on one pi-top [4] with a Raspberry Pi 4 (8 GB), Raspberry Pi OS Trixie Li
 `pi-topd` 5.7.0 and the Python SDK 0.35.0.
 
 **Works** (tried on the device): the small screen and the four buttons; battery level and charging state; restart; the built-in speaker; the fan;
-the power button; pi-top's menu with Hello, Pong, Cloudflare DNS, SSH, the System and Network pages, the Wi-Fi hotspot and the Bluetooth
+the power button; pi-top's menu with Hello, Pong, Cloudflare DNS, SSH, the System (temperature too) and Network pages, the Wi-Fi hotspot and the Bluetooth
 on/off item. LED Flashing and Distance start and stop without the kit's parts.
 
 **Experimental:** Bluetooth headphones, phone and mouse; joining a Wi-Fi network from the small screen; Tailscale.
@@ -27,7 +27,7 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
   `python3-dlib` and `python3-imutils` come only from pi-top; check that they work with Python 3.13.
 - VNC needs a desktop and a VNC server (the switch expects `vncserver-x11-serviced`). Not tried.
 - Further: connecting from pi-top's website.
-- The System temperature page and the Fan item's steps up when hot.
+- The Fan item's steps up when hot.
 
 ## pi-top's software on Trixie
 
@@ -109,7 +109,8 @@ radio stays the same.
 - "Pair phone" first drops old, unconnected phone entries, even if it is pressed by mistake.
 - Some earbuds offer both directions and a plain connect picks the wrong one: use
   `busctl call org.bluez <device> org.bluez.Device1 ConnectProfile s 0000110b-0000-1000-8000-00805f9b34fb`.
-- A mouse pairs, but there is no pointer without a desktop. A keyboard is not tested. Automatic reconnection is not fully tested.
+- A mouse pairs, but there is no pointer without a desktop. A keyboard is not tested. A phone and earbuds reconnected by
+  themselves after a restart, and saved earbuds connected again from the list (tried on the device).
 
 ## Power, fan and battery
 
