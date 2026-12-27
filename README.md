@@ -64,7 +64,8 @@ Fixed so that it behaves on Trixie:
 - pi-top's packages now install, and the small screen works with Trixie's newer Python parts
 - Games can use the screen again, and Pong no longer loses its ball for good
 - Cloudflare DNS and the Wi-Fi hotspot work
-- Further no longer restarts when it is switched off, and we added a setup that stops its programs from using `sudo`
+- Further no longer restarts when it is switched off, and we added a setup that blocks `sudo` inside it. It still has no
+  password: whoever reaches it can change the files of the user `pi`, so [use it only on a network you trust](INSTALL.md#optional-further)
 
 ## Before you try it
 

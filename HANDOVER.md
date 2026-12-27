@@ -91,7 +91,8 @@ the normal Wi-Fi only on one channel.
 
 `further-link` 5.11.2-2 installs and can be switched on from the menu. **It has no password:** whoever reaches port 8028 can run programs, and
 may even ask for the user root. So `trixie/further-safe.conf` (in `/etc/systemd/system/further-link.service.d/safe.conf`) runs it as `pi` and
-blocks sudo inside it, with Bluetooth encryption on. Tested with `trixie/further-test.py`. The menu's switch also makes it start at each
+blocks sudo inside it, with Bluetooth encryption on. Tested with `trixie/further-test.py`. **This does not keep someone out:** they can still
+read or change everything `pi` can, including the SSH keys. Use Further only on a network you trust. The menu's switch also makes it start at each
 start, so switch it off after use. When installing it, stop it from starting before `safe.conf` is in place.
 `pt-web-vnc-desktop.service` comes with it and is for a desktop: disable it. `trixie/further-dbus-fix.py` corrects its Bluetooth pairing for
 Trixie; pairing mode starts, but no device has been paired.

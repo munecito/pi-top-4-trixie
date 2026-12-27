@@ -149,8 +149,9 @@ The hotspot gets a random password, kept in `/etc/default/wifi-ap-sta`. You can 
 
 ## Optional: Further
 
-**Further has no password:** whoever reaches port 8028 on your pi-top can run programs on it. Our setting stops those programs from using
-`sudo`, but only use it on a network you trust, and switch it off afterwards. Put the setting in place **before** installing:
+**Further has no password:** whoever reaches port 8028 can run programs as the user `pi`, and read or change everything that user can,
+including the SSH keys. Our setting blocks `sudo` inside Further, but do not count on it to keep someone out. Use Further only on a network
+you trust, and switch it off afterwards. Put the setting in place **before** installing:
 
 ```bash
 cd ~/pitop-work
