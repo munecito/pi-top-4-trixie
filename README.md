@@ -25,6 +25,7 @@ So on Christmas Day, still under the effects of far too much festive food, we we
 *This project is fuelled by reheated Christmas Eve food and antacid.*
 
 The longer version, with photos and a short video: [the Christmas story](docs/story.md).
+What it became next, a backup box: [the show and tell post](docs/show-and-tell.md).
 
 ## Our hardware
 
