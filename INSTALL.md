@@ -156,14 +156,18 @@ The hotspot gets a random password, kept in `/etc/default/wifi-ap-sta`. You can 
 
 ## Optional: Further
 
-**Further has no password:** whoever reaches port 8028 can run programs as the user `pi`, and read or change everything that user can,
-including the SSH keys. Our setting blocks `sudo` inside Further, but do not count on it to keep someone out. Use Further only on a network
-you trust, and switch it off afterwards. Put the setting in place **before** installing:
+**Further has no password:** whoever reaches port 8028 can run programs on your pi-top. Our setting runs them as a user of their own,
+`further`, which has no `sudo` and cannot read your home folder (your SSH keys), the boot partition, mounted drives or the hotspot
+password. They can still use the pi-top's parts (screen, buttons, GPIO) and your network, and read what any user can. Use Further only
+on a network you trust, and switch it off afterwards. Projects sent from Further are kept in `/var/lib/further-link`, so they do not
+show in the menu's **Projects**. Put the setting in place **before** installing (if you set up Further earlier, run these again):
 
 ```bash
 cd ~/pitop-work
+sudo useradd --system --user-group --home-dir /var/lib/further-link --shell /bin/bash --groups gpio,i2c,spi,video,render,audio,dialout further
 sudo install -D -m 644 further-safe.conf /etc/systemd/system/further-link.service.d/safe.conf
 sudo apt-get install --no-install-recommends ./new/further-link_*
+sudo systemctl daemon-reload
 sudo systemctl disable --now further-link pt-web-vnc-desktop
 ```
 

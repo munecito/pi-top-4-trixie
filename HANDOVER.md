@@ -62,7 +62,7 @@ these. None of them has been tried here; the fixes in this repository are made f
 
 ## Code review fixes (28 December 2026)
 
-In the scripts, **not yet installed on the test device**, which still runs the earlier ones and has the store at priority 100.
+**Installed on the test device on 28 December 2026** with `install.sh` (from a copy of this folder); the store there is now at 50.
 
 - Store priority 50, so apt cannot replace the changed packages with newer ones. With it, apt's "Candidate" stays the installed
   version, so `pitop-update-check` now asks `apt-cache madison`, and a new download needs `package/bookworm` (`INSTALL.md`).
@@ -84,6 +84,10 @@ In the scripts, **not yet installed on the test device**, which still runs the e
 device, on a temporary copy: `relax.sh` built all packages, second runs changed nothing, the real `config.txt` came back unchanged, and
 the new menu was driven with pretend answers (Devices, unknown state, Forget, Tailscale, update font). **Not tried:** pairing a real
 phone or earphones, joining a real network with the new helper, the whole `install.sh`.
+
+**After installing (28 December 2026):** `install.sh` ran to the end (13 packages reinstalled, none upgraded or removed), the public update
+check answered SAFE with the store at 50, and after a restart the services ran and the menu tests passed on a copy of the menu (EXPERIMENTAL
+list, Join network, Tailscale, update check rules). Still not tried: pairing a real phone or earphones, joining a real network.
 
 ## pi-top's menu
 
@@ -116,9 +120,14 @@ the normal Wi-Fi only on one channel.
 ## Further
 
 `further-link` 5.11.2-2 installs and can be switched on from the menu. **It has no password:** whoever reaches port 8028 can run programs, and
-may even ask for the user root. So `trixie/further-safe.conf` (in `/etc/systemd/system/further-link.service.d/safe.conf`) runs it as `pi` and
-blocks sudo inside it, with Bluetooth encryption on. Tested with `trixie/further-test.py`. **This does not keep someone out:** they can still
-read or change everything `pi` can, including the SSH keys. Use Further only on a network you trust. The menu's switch also makes it start at each
+may even ask for the user root. So `trixie/further-safe.conf` (in `/etc/systemd/system/further-link.service.d/safe.conf`) runs it as
+`further`, a system user of its own (28 December 2026; `INSTALL.md` has the `useradd` line), with no sudo and without `/home`, the boot
+partition, mounted drives, `/var/www` or the hotspot password. Its programs run in `/var/lib/further-link`, not `/tmp`: `lgpio` makes a file
+where a program runs, and one left in `/tmp` by another user stops the next. **Still true:** anyone on the network can use the pi-top's
+parts and network through it and read what any user can. Projects sent from Further no longer show in the menu's Projects (that looks in
+the desktop user's home; do not join the two, or Further could leave programs that run as that user). Tested on the device with
+`trixie/further-test.py` and by code (a program drew on the small screen, a terminal opened); not from pi-top's website. Its Bluetooth
+server logs "Error creating bluetooth device", with the old setting too. The menu's switch also makes it start at each
 start, so switch it off after use. When installing it, stop it from starting before `safe.conf` is in place.
 `pt-web-vnc-desktop.service` comes with it and is for a desktop: disable it. `trixie/further-dbus-fix.py` corrects its Bluetooth pairing for
 Trixie; pairing mode starts, but no device has been paired.
