@@ -24,6 +24,8 @@ So on Christmas Day, still under the effects of far too much festive food, we we
 
 *This project is fuelled by reheated Christmas Eve food and antacid.*
 
+The longer version, with photos and a short video: [the Christmas story](docs/story.md).
+
 ## Our hardware
 
 - A pi-top [4] with a Raspberry Pi 4 (8 GB)
