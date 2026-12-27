@@ -31,6 +31,7 @@ class BluetoothPowerTogglePage(ActionPage):
 
 menu = pages + "root/settings_menu.py"
 s = open(menu).read()
+assert "BluetoothPowerTogglePage" not in s, "already applied"
 for old, new in [
     ("from pt_miniscreen.utils import get_image_file_path\n",
      "from pt_miniscreen.pages.settings.bluetooth_power_toggle import BluetoothPowerTogglePage\n"

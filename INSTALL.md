@@ -30,7 +30,11 @@ mkdir -p ~/pitop-work/orig
 
 ## 2. Add pi-top's package store
 
-This is pi-top's own store. It only has packages for Bookworm, so we give it a low priority: it must not replace Trixie's packages.
+This is pi-top's own store. It only has packages for Bookworm, so we give it a very low priority: apt must not replace Trixie's packages
+with its ones, and below 100 it also does not replace our changed copies with newer versions.
+
+If you set it up earlier with priority 100, change the number to 50:
+`sudo sed -i 's/^Pin-Priority: 100$/Pin-Priority: 50/' /etc/apt/preferences.d/pi-top`
 
 ```bash
 curl -fsSL https://packagecloud.io/pi-top/pi-top-os/gpgkey | sudo tee /etc/apt/keyrings/pi-top.asc > /dev/null
@@ -47,7 +51,7 @@ EOF
 sudo tee /etc/apt/preferences.d/pi-top > /dev/null <<'EOF'
 Package: *
 Pin: release o=packagecloud.io/pi-top/pi-top-os
-Pin-Priority: 100
+Pin-Priority: 50
 EOF
 sudo apt-get update
 ```
@@ -56,8 +60,11 @@ sudo apt-get update
 
 ```bash
 cd ~/pitop-work/orig
-apt-get download pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,common,core,display,keyboard,miniscreen,pma,system}
+apt-get download {pi-topd,pt-miniscreen,further-link,python3-pitop-{battery,cli,common,core,display,keyboard,miniscreen,pma,system}}/bookworm
 ```
+
+`/bookworm` asks for pi-top's newest version also when our changed copy is already installed. If you download again later, empty
+`~/pitop-work/orig` first: the installer stops when it finds two versions of a package.
 
 ## 4. Run our installer
 
@@ -96,7 +103,7 @@ many updates are waiting for pi-top's software and for Raspberry Pi OS (other pa
 
 - **SAFE:** nothing we know of speaks against updating. It is not a promise: keep a copy of your card.
 - **LOOK FIRST:** a part that our fixes stand on would move to a new series, something would be removed, pi-top has a newer version
-  that apt holds back, or the Pi's firmware (`raspi-firmware`, `rpi-eeprom`) would be updated. A bootloader update is written to the board,
+  that apt holds back, or firmware (`raspi-firmware`, `rpi-eeprom`, `firmware-brcm80211`) would be updated. A bootloader update is written to the board,
   so putting the old card back does not undo it.
 - **WAIT:** updating would replace one of pi-top's changed packages, remove a part we need, or move to a new series of Python.
 

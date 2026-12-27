@@ -14,7 +14,7 @@ from subprocess import run
 
 from pt_miniscreen.components.action_page import ActionPage
 from pt_miniscreen.core.components.image import Image
-from pt_miniscreen.core.utils import apply_layers, layer, offset_to_center
+from pt_miniscreen.core.utils import apply_layers, get_font, layer, offset_to_center
 from pt_miniscreen.utils import get_image_file_path
 
 logger = logging.getLogger(__name__)
@@ -52,8 +52,9 @@ class UpdateCheckPage(ActionPage):
         self.text_component.state.update({"align": "left"})
         self.icon = self.create_child(Image, image_path=get_image_file_path("menu/update-check.gif"))
 
-    def _show(self, words, **style):
-        self.text_component.state.update({"text": words, **style})
+    def _show(self, words, font_size, **style):
+        # A Text takes a new size only as a font.
+        self.text_component.state.update({"text": words, "font": get_font(font_size), **style})
 
     def _check(self):
         self._answered = False

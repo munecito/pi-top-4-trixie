@@ -25,19 +25,36 @@ logger = logging.getLogger(__name__)
 
 HELPER = "/usr/local/bin/pitop-bluetooth"
 PHONE_UNIT = "pitop-bt-phone"
-MAX_DEVICES = 5
+VISIBLE_DEVICES = 5
 
 
 class RefreshingActionPage(ActionPage):
     """An ActionPage that also notices changes it did not make itself."""
 
     def __init__(self, **kwargs):
+        self._lock = threading.RLock()
+        self._presses = 0
         super().__init__(**kwargs)
         self.create_interval(self._refresh, 3)
 
+    def perform_action(self):
+        with self._lock:
+            self._presses += 1
+            super().perform_action()
+
     def _refresh(self):
-        if self.state["action_state"] != ActionState.PROCESSING:
-            self._update_action_state()
+        # A failure here would end the refreshing, and a slow read must not replace "processing" after a press.
+        if self.state["action_state"] == ActionState.PROCESSING:
+            return
+        presses = self._presses
+        try:
+            state = self._calculate_action_state()
+        except Exception as e:
+            logger.error(f"{self} failed to read its state: {e}")
+            state = ActionState.UNKNOWN
+        with self._lock:
+            if presses == self._presses and self.state["action_state"] != ActionState.PROCESSING:
+                self.state.update({"action_state": state})
 
 
 def phone_window_open():
@@ -97,7 +114,8 @@ def text_row(title):
 
 class FoundDevicesList(EnterableSelectableList):
     def __init__(self, **kwargs):
-        super().__init__(Rows=[text_row("Searching...")], num_visible_rows=MAX_DEVICES, **kwargs)
+        # "virtual" lets the list scroll to any number of devices.
+        super().__init__(Rows=[text_row("Searching...")], num_visible_rows=VISIBLE_DEVICES, virtual=True, **kwargs)
         threading.Thread(target=self._search, daemon=True).start()
 
     def _search(self):
@@ -105,7 +123,7 @@ class FoundDevicesList(EnterableSelectableList):
             found = json.loads(check_output([HELPER, "scan"], text=True, timeout=60))
             rows = [
                 partial(Row, title=d["name"], enterable_component=partial(DevicePage, d["address"], d["name"]))
-                for d in found[:MAX_DEVICES]
+                for d in found
             ] or [text_row("Nothing found")]
         except Exception as e:
             logger.error(f"Bluetooth search failed: {e}")
@@ -182,7 +200,11 @@ class ConnectedPage(Component):
         threading.Thread(target=self._refresh, daemon=True).start()
 
     def _refresh(self):
-        names = connected_names()
+        try:
+            names = connected_names()
+        except Exception as e:  # keep what is shown: an error here would end the refreshing
+            logger.error(f"Could not list the connected devices: {e}")
+            return
         self.text.state.update({"text": "\\n".join(["Connected:"] + (names[:4] or ["nothing"]))})
 
     def render(self, image):
@@ -190,14 +212,27 @@ class ConnectedPage(Component):
 
 
 def forget_devices():
-    run([HELPER, "forget"], check=True, timeout=60)
+    # In the background: the menu would ignore the buttons until it is done.
+    def forget():
+        try:
+            run([HELPER, "forget"], check=True, timeout=60)
+        except Exception as e:
+            logger.error(f"Forgetting the devices failed: {e}")
+
+    threading.Thread(target=forget, daemon=True).start()
+
+
+class ForgetConfirmationPage(AppConfirmationPage):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.selectable_list.select_next_row(animate_scroll=False)  # start on No
 
 
 class ForgetPage(EnterableTextPage):
     def __init__(self, **kwargs):
         super().__init__(
             "Forget devices",
-            lambda page: partial(AppConfirmationPage, parent=page, title="Forget all?", confirm_text="Yes",
+            lambda page: partial(ForgetConfirmationPage, parent=page, title="Forget all?", confirm_text="Yes",
                                  cancel_text="No", on_confirm=forget_devices),
             **kwargs,
         )
@@ -265,6 +300,7 @@ class ExperimentalMenuPage(MenuPage):
 
 root = pages[:-len("pages/")] + "root.py"
 s = open(root).read()
+assert "ExperimentalMenuPage" not in s, "already applied"
 for old, new in [
     ("from pt_miniscreen.pages.root.network_menu import NetworkMenuPage\n",
      "from pt_miniscreen.pages.root.experimental_menu import ExperimentalMenuPage\n"

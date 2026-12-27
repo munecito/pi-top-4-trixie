@@ -20,6 +20,11 @@ CASES = [
     ("new 0.x version", inst("liblgpio1", "0.2.2-1~rpt1", "0.2.3-1~rpt1"), {}, "LOOK FIRST"),
     ("new boot firmware", inst("raspi-firmware", "1:1.20260915-1", "1:1.20261001-1"), {}, "LOOK FIRST"),
     ("new bootloader", inst("rpi-eeprom", "28.20-1", "28.21-1"), {}, "LOOK FIRST"),
+    ("systemd point release", inst("systemd", "257.9-1~deb13u1", "257.10-1~deb13u1"), {}, "SAFE"),
+    ("new systemd", inst("systemd", "257.9-1~deb13u1", "258.1-1"), {}, "LOOK FIRST"),
+    ("new raspi-config", inst("raspi-config", "20251202", "20260115"), {}, "SAFE"),
+    ("new series of wpasupplicant", inst("wpasupplicant", "2:2.10-24", "2:2.11-1"), {}, "LOOK FIRST"),
+    ("new Wi-Fi firmware", inst("firmware-brcm80211", "1:20250410-2+rpt3", "1:20250410-2+rpt4"), {}, "LOOK FIRST"),
     ("something removed", "Remv nano [8.4-1]\n", {}, "LOOK FIRST"),
     ("pi-top held back", "", {"pi-topd": ("5.7.0-2+trixie3", "5.8.0-1")}, "LOOK FIRST"),
     ("pi-top would be replaced", inst("pt-miniscreen", "7.13.0-1+trixie3", "7.14.0-1"),
@@ -44,6 +49,25 @@ ok = check.reachable(patience=1) is False and check.time.monotonic() - started <
 failed += not ok
 print("ok  " if ok else "FAIL", "a hanging lookup is given up")
 check.reachable, check.output, check.socket.create_connection = real_reachable, real_output, real_connect
+
+# Newer pi-top versions are found although apt's candidate stays the installed one.
+def pretend_output(*c):
+    if c[0] == "dpkg-query":
+        return "installed pi-topd 5.7.0-2+trixie3\ninstalled pt-miniscreen 7.13.0-1+trixie3\ninstalled curl 8.1-1\n"
+    assert c[:2] == ("apt-cache", "madison"), c
+    return "".join(f" {n} | {v} | https://example/pi-top bookworm/main arm64 Packages\n" for n, v in
+                   [("pi-topd", "5.8.0-1"), ("pi-topd", "5.8.2-1"), ("pi-topd", "5.7.0-2"), ("pt-miniscreen", "7.13.0-1")])
+
+
+ORDER = ["5.7.0-2", "5.7.0-2+trixie3", "5.8.0-1", "5.8.2-1", "7.13.0-1", "7.13.0-1+trixie3"]  # oldest first, as dpkg sorts them
+real_run = check.run
+check.output = pretend_output
+check.run = lambda *c, **k: check.subprocess.CompletedProcess(c, 0 if ORDER.index(c[2]) > ORDER.index(c[4]) else 1, "", "")
+result = check.waiting_pitop()
+ok = result == {"pi-topd": ("5.7.0-2+trixie3", "5.8.2-1")}
+failed += not ok
+print("ok  " if ok else "FAIL", "newer pi-top versions ->", result)
+check.output, check.run = real_output, real_run
 
 # A failed download must never count as a finished check, and only "no store answers" means offline.
 for stderr, stores, wanted in [("W: Failed to fetch", False, "internet"), ("W: Failed to fetch", True, "failed"),

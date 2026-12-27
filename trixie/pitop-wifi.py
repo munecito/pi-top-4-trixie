@@ -38,8 +38,13 @@ def wifi_is_on():
 
 def hotspot_is_on():
     """The radio serves the hotspot and the normal Wi-Fi only on one channel, so another network cannot be joined meanwhile."""
-    lines = value("DEVICE,TYPE,STATE", "device").splitlines()
-    return any(line.endswith(":wifi:connected") and not line.startswith(DEVICE + ":") for line in lines)
+    for line in value("DEVICE,TYPE,STATE,CON-UUID", "device").splitlines():
+        fields = line.split(":")
+        if len(fields) == 4 and fields[0] != DEVICE and fields[1:3] == ["wifi", "connected"]:
+            # A second adapter that only joins a network is not a hotspot.
+            if value("802-11-wireless.mode", "connection", "show", fields[3]) == "ap":
+                return True
+    return False
 
 
 def active():
@@ -70,15 +75,17 @@ def security(wpa, rsn, words):
 
 
 def networks():
-    out = value("SSID-HEX,SIGNAL,WPA-FLAGS,RSN-FLAGS,SECURITY", "device", "wifi", "list", "ifname", DEVICE, "--rescan", "yes")
+    done = nmcli("-g", "SSID-HEX,SIGNAL,WPA-FLAGS,RSN-FLAGS,SECURITY", "device", "wifi", "list", "ifname", DEVICE, "--rescan", "yes")
+    if done.returncode != 0:  # not to be taken for "no networks"
+        raise RuntimeError(f"nmcli could not list the networks: {done.stderr.strip()}")
     found = {}
-    for line in out.splitlines():
+    for line in done.stdout.strip().splitlines():
         code, signal_strength, wpa, rsn, words = line.split(":")
         kind = security(wpa, rsn, words)
         if not bytes.fromhex(code).strip(b"\0") or kind is None:
             continue
         if code not in found or int(signal_strength) > found[code]["signal"]:
-            found[code] = {"id": code, "name": bytes.fromhex(code).decode(errors="replace"), "signal": int(signal_strength),
+            found[code] = {"id": code, "name": printable(bytes.fromhex(code)), "signal": int(signal_strength),
                            "kind": kind}
     return sorted(found.values(), key=lambda n: -n["signal"])
 
@@ -92,24 +99,34 @@ def scan():
         numbers = [number for number, name in known.items() if name == bytes.fromhex(n["id"])]
         n["saved"], n["connected"] = bool(numbers), now in numbers
     for name in sorted(set(known.values()) - {bytes.fromhex(n["id"]) for n in found}):
-        found.append({"id": name.hex().upper(), "name": name.decode(errors="replace"), "signal": None, "kind": None, "saved": True,
+        found.append({"id": name.hex().upper(), "name": printable(name), "signal": None, "kind": None, "saved": True,
                       "connected": known.get(now) == name})
     return {"networks": found}
 
 
 def escape(text):
-    return text.replace("\\", "\\\\").replace(" ", "\\s")
+    return text.replace("\\", "\\\\").replace(" ", "\\s").replace("\t", "\\t").replace("\r", "\\r").replace("\n", "\\n")
+
+
+def printable(name):
+    """The name for the screen."""
+    return "".join(c if c.isprintable() else "?" for c in name.decode(errors="replace"))
+
+
+def profile_path(number):
+    return f"{FOLDER}pitop-{number}.nmconnection"
 
 
 def write_profile(number, name, kind, password, autoconnect):
     """Writes the network's file, readable only by root, and has NetworkManager read it."""
-    text = (f"[connection]\nid={escape(name.decode(errors='replace'))}\nuuid={number}\ntype=wifi\ninterface-name={DEVICE}\n"
+    # Nothing of the network's name goes into the file as text: a name with a line break would add lines of its own.
+    text = (f"[connection]\nid=pitop-{number}\nuuid={number}\ntype=wifi\ninterface-name={DEVICE}\n"
             f"autoconnect={'true' if autoconnect else 'false'}\n\n"
             f"[wifi]\nmode=infrastructure\nssid={''.join(f'{b};' for b in name)}\n\n")
     if kind != "open":
         text += f"[wifi-security]\nkey-mgmt={'sae' if kind == 'sae' else 'wpa-psk'}\npsk={escape(password)}\n\n"
     text += "[ipv4]\nmethod=auto\n\n[ipv6]\nmethod=auto\n"
-    path = f"{FOLDER}pitop-{number}.nmconnection"
+    path = profile_path(number)
     with open(os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
         f.write(text)
     os.replace(path + ".new", path)
@@ -159,6 +176,9 @@ def join(code, password):
         if reason is not None:
             if new:
                 nmcli("connection", "delete", "uuid", new)
+                for path in (profile_path(new), profile_path(new) + ".new"):  # a file NetworkManager refused still has the password
+                    if os.path.exists(path):
+                        os.remove(path)
             if before and active() != before:
                 connect(before)
     if reason is None:
@@ -182,14 +202,20 @@ def main():
     if command in ("join", "forget"):
         fcntl.flock(lock, fcntl.LOCK_EX)
     if command == "scan":
-        print(json.dumps(scan()))
+        action = scan
     elif command == "join":
         password = "" if sys.stdin.isatty() else sys.stdin.readline().removesuffix("\n")
-        print(json.dumps(join(rest[0], password)))
+        action = lambda: join(rest[0], password)
     elif command == "forget":
-        print(json.dumps(forget(rest[0])))
+        action = lambda: forget(rest[0])
     else:
         sys.exit("unknown command")
+    try:
+        answer = action()
+    except RuntimeError as e:
+        print(e, file=sys.stderr)
+        answer = {"error": "failed"}
+    print(json.dumps(answer))
 
 
 if __name__ == "__main__":

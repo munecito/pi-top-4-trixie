@@ -376,6 +376,7 @@ def change(path, changes):
 
 
 leave = "            if button_event == ButtonEvents.CANCEL_RELEASE and self.can_exit:\n"
+assert "handle_button_event" not in open(package + "root.py").read(), "already applied"
 change("root.py", [(leave, '''            own_handler = getattr(self.active_component, "handle_button_event", None)
             if callable(own_handler) and own_handler(button_event):
                 return

@@ -24,14 +24,14 @@ PITOP = re.compile(r"^(pi-top|pt-|python3-pitop|further|wifi-ap)")
 NEEDED = re.compile(
     r"^(python3(\.\d+)?(-minimal)?|libpython3.*"
     r"|python3-(pil|lgpio|rpi-lgpio|rpi\.gpio|gpiozero|spidev|smbus2?|dbus|numpy|zmq|pyee|gevent|flask.*|qrcode)"
-    r"|liblgpio1|systemd|network-manager|bluez|bluez-alsa-utils|libasound2-plugin-bluez|raspi-config|iputils-arping"
+    r"|liblgpio1|systemd|network-manager|wpasupplicant|bluez|bluez-alsa-utils|libasound2-plugin-bluez|raspi-config|iputils-arping"
     r"|hostapd|dnsmasq.*|wlr-randr|wlopm|tailscale|linux-image-rpi-(v8|2712))$"
 )
 # The system's Python: a new series of it moves every Python program to a new folder of libraries.
 PYTHON = re.compile(r"^(python3|python3-minimal)$")
-# The Pi's firmware: any update is worth reading about first. rpi-eeprom brings bootloaders that are written to the board,
-# so putting the old card back does not undo them.
-FIRMWARE = re.compile(r"^(raspi-firmware|rpi-eeprom)$")
+# Firmware: any update is worth reading about first (firmware-brcm80211 is the Wi-Fi and Bluetooth chip's). rpi-eeprom brings
+# bootloaders that are written to the board, so putting the old card back does not undo them.
+FIRMWARE = re.compile(r"^(raspi-firmware|rpi-eeprom|firmware-brcm80211)$")
 ACTION = re.compile(r"^(Inst|Remv) (\S+)(?: \[([^\]]*)\])?(?: \((\S+))?", re.M)
 
 
@@ -93,27 +93,31 @@ def refresh():
 
 def waiting_pitop():
     """pi-top's installed packages that have a newer version on offer, also ones apt would hold back."""
-    names = [line.split()[1] for line in output("dpkg-query", "-W", "-f=${db:Status-Status} ${Package}\\n").splitlines()
-             if line.startswith("installed ") and PITOP.match(line.split()[1])]
-    if not names:
+    listed = output("dpkg-query", "-W", "-f=${db:Status-Status} ${Package} ${Version}\\n").splitlines()
+    installed = {f[1]: f[2] for f in (line.split() for line in listed) if len(f) == 3 and f[0] == "installed" and PITOP.match(f[1])}
+    if not installed:
         raise RuntimeError("none of pi-top's packages is installed")
-    waiting, name, installed = {}, None, None
-    for line in output("apt-cache", "policy", *names).splitlines():
-        if line and not line.startswith(" "):
-            name = line.rstrip(":").split(":")[0]
-        elif line.startswith("  Installed: "):
-            installed = line.split(": ", 1)[1]
-        elif line.startswith("  Candidate: "):
-            candidate = line.split(": ", 1)[1]
-            if candidate not in (installed, "(none)"):
-                waiting[name] = (installed, candidate)
+    # Not apt-cache policy's "Candidate": pi-top's store has a priority below the installed packages, so that stays the installed one.
+    waiting = {}
+    for line in output("apt-cache", "madison", *installed).splitlines():
+        fields = [field.strip() for field in line.split("|")]
+        if len(fields) != 3 or fields[0] not in installed:
+            continue
+        name, offered = fields[0], fields[1]
+        best = waiting[name][1] if name in waiting else installed[name]
+        if run("dpkg", "--compare-versions", offered, "gt", best).returncode == 0:
+            waiting[name] = (installed[name], offered)
     return waiting
 
 
-def series(version):
+def series(name, version):
     """"5.82-1.1+rpt3" is in series 5.82. Versions that start with 0 have no series: every new one counts."""
     upstream = re.split(r"[+~]", version.split(":", 1)[-1].rsplit("-", 1)[0])[0]
     numbers = upstream.split(".")
+    if name == "systemd":  # 257.9 and 257.10 are point releases of systemd 257
+        return numbers[0]
+    if name == "raspi-config":  # its versions are dates: every release would look like a new series
+        return ""
     return upstream if numbers[0] == "0" else ".".join(numbers[:2])
 
 
@@ -133,7 +137,7 @@ def judge(simulation, pitop):
             system += 1
             if FIRMWARE.match(name):
                 look.append(f"New firmware: {name} {old} -> {new}")
-            elif old and series(old) != series(new):
+            elif old and series(name, old) != series(name, new):
                 if PYTHON.match(name):
                     wait.append(f"A new series of Python: {name} {old} -> {new}")
                 elif NEEDED.match(name):

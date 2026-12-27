@@ -1,18 +1,20 @@
 #!/usr/bin/python3
 # Bluetooth actions for the menu's "Devices" page. Install as /usr/local/bin/pitop-bluetooth. Runs as root.
-#   phone-window   lets a phone find and pair with the pi-top for 3 minutes (accepts any device meanwhile)
+#   phone-window   lets a phone find and pair with the pi-top for 3 minutes (only phones are trusted and stay paired)
 #   scan           lists saved and new headphones, speakers, mice and keyboards that are not connected; prints JSON
 #   pair ADDRESS   connects one of them, pairing and trusting it first if it is new
 #   forget         removes all pairings
 #   output         prints "speaker" or "earphones"; "output toggle" changes it
 #   volume         prints the earphones' or speaker's volume; "volume up" or "volume down" changes it by 10 %
 #   watch          keeps a phone and earphones from being connected together (the last one wins), and while the output is "earphones" and they are connected, makes them ALSA's default (see pitop-bt-sound.service)
+import fcntl
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 
 SINK = "0000110b-0000-1000-8000-00805f9b34fb"  # Audio Sink: the device can play sound
 SOURCE = "0000110a-0000-1000-8000-00805f9b34fb"  # Audio Source: the wrong direction for earphones
@@ -20,6 +22,8 @@ OUTPUT_FILE = "/etc/pitop-bt-output"
 ASOUND = "/etc/asound.conf"
 MARK = "# written by pitop-bluetooth"
 PHONE_SECONDS = 180
+LOCK = "/run/pitop-bluetooth.lock"
+SOUND_TRIES = 3  # per connection
 
 
 def run(*command, timeout=30):
@@ -43,6 +47,21 @@ def field(text, name):
         if line.strip().startswith(name + ":"):
             return line.split(":", 1)[1].strip()
     return ""
+
+
+@contextmanager
+def locked():
+    """The menu and "watch" both switch the sound: one at a time."""
+    with open(LOCK, "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+def wait_for(check, seconds, meanwhile=lambda: time.sleep(1)):
+    """Until check() is true, at most about this long."""
+    end = time.time() + seconds
+    while not check() and time.time() < end:
+        meanwhile()
 
 
 def session(out=subprocess.DEVNULL):
@@ -72,6 +91,7 @@ def phone_window():
         text = info(address)
         if field(text, "Icon") == "phone" and field(text, "Connected") != "yes":
             run("bluetoothctl", "remove", address)
+    before = set(devices("Paired"))
     ctl, send = session(out=None)  # its messages go to the log: journalctl -u pitop-bt-phone
     send("pairable on")
     send(f"discoverable-timeout {PHONE_SECONDS}")
@@ -80,10 +100,15 @@ def phone_window():
     while time.time() < end:
         send("yes", 2)  # answers "Authorize service"; does nothing when nothing is asked
         for address in devices("Paired"):
-            run("bluetoothctl", "trust", address)
+            if field(info(address), "Icon") == "phone":  # trust lets a device connect by itself from then on
+                run("bluetoothctl", "trust", address)
     send("discoverable off")
     send("quit")
     ctl.wait(timeout=10)
+    for address in devices("Paired"):  # anything else that paired meanwhile does not stay
+        text = info(address)
+        if address not in before and field(text, "Icon") != "phone" and field(text, "Trusted") != "yes":
+            run("bluetoothctl", "remove", address)
 
 
 def scan():
@@ -126,8 +151,10 @@ def pair(address):
             sys.exit("could not connect")
         return
     ctl, send = session()
-    send("scan on", 6)
-    send(f"pair {address}", 8)
+    send("scan on")
+    wait_for(lambda: address in devices(), 15)
+    send(f"pair {address}")
+    wait_for(lambda: field(info(address), "Paired") == "yes", 20, lambda: send("yes", 2))  # "yes" answers any question
     send("yes")
     send(f"trust {address}")
     send("scan off")
@@ -183,16 +210,21 @@ def write_default(address):
         restart_phone_music()
 
 
-def earphones():
-    """The address of connected earphones that are ready to play, or None."""
-    for address in devices("Connected"):
+def earphones(tries):
+    """The address of connected earphones that are ready to play, or None. "tries" counts the attempts to make them ready."""
+    connected = devices("Connected")
+    for address in set(tries) - set(connected):
+        del tries[address]
+    for address in connected:
         if SINK not in info(address):
             continue
         ready = f"dev_{address.replace(':', '_')}/a2dpsrc/sink"
-        if ready not in run("bluealsa-cli", "list-pcms"):
+        if ready not in run("bluealsa-cli", "list-pcms") and tries.get(address, 0) < SOUND_TRIES:
+            tries[address] = tries.get(address, 0) + 1
             connect_sound(address)
             time.sleep(2)
         if ready in run("bluealsa-cli", "list-pcms"):
+            tries.pop(address, None)
             return address
     return None
 
@@ -234,11 +266,12 @@ def one_at_a_time(before):
 
 
 def watch():
-    connected = None
+    connected, tries = None, {}
     while True:
-        connected = one_at_a_time(connected)
-        write_default(earphones() if output() == "earphones" else None)
-        time.sleep(3)
+        with locked():
+            connected = one_at_a_time(connected)
+            write_default(earphones(tries) if output() == "earphones" else None)
+        time.sleep(3 if any(connected) else 8)  # less often while nothing is connected
 
 
 def main():
@@ -248,15 +281,18 @@ def main():
     elif command == "scan":
         scan()
     elif command == "pair":
-        pair(rest[0])
+        with locked():
+            pair(rest[0])
     elif command == "forget":
-        forget()
+        with locked():
+            forget()
     elif command == "output":
         if rest == ["toggle"]:
-            new = "speaker" if output() == "earphones" else "earphones"
-            with open(OUTPUT_FILE, "w") as f:
-                f.write(new + "\n")
-            write_default(earphones() if new == "earphones" else None)
+            with locked():
+                new = "speaker" if output() == "earphones" else "earphones"
+                with open(OUTPUT_FILE, "w") as f:
+                    f.write(new + "\n")
+                write_default(earphones({}) if new == "earphones" else None)
         print(output())
     elif command == "volume":
         print(volume(*rest))
@@ -266,4 +302,5 @@ def main():
         sys.exit("unknown command")
 
 
-main()
+if __name__ == "__main__":
+    main()

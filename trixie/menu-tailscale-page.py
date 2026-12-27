@@ -49,6 +49,7 @@ class TailscaleScreen(Component):
     def __init__(self, **kwargs):
         super().__init__(**kwargs, initial_state={"drawing": 0})
         self._lock = threading.RLock()
+        self._left = threading.Event()  # set when the menu removes this page
         self._step = "wait"
         self._text = ""
         self._lines = []  # above a choice
@@ -56,6 +57,9 @@ class TailscaleScreen(Component):
         self._url = ""
         self._code_since = 0
         self._run("Checking...", "status")
+
+    def cleanup(self):
+        self._left.set()
 
     @property
     def keep_awake(self):
@@ -114,8 +118,7 @@ class TailscaleScreen(Component):
 
     def _wait_for_phone(self, since):
         """Looks every few seconds whether the phone has signed the pi-top in."""
-        pause = threading.Event()
-        while not pause.wait(3) and self.active_event.is_set():
+        while not self._left.wait(3):  # also while the screensaver covers the page
             result = helper("status")
             with self._lock:
                 if self._step != "code" or self._code_since != since:
@@ -218,12 +221,18 @@ class TailscalePage(Component, Enterable):
 '''
 
 
+changed = {}  # written only when every change has worked
+
+
 def change(path, changes):
     s = open(package + path).read()
     for old, new in changes:
         assert s.count(old) == 1, (path, old, s.count(old))
         s = s.replace(old, new)
-    open(package + path, "w").write(s)
+    changed[path] = s
+
+
+assert "TailscalePage" not in open(package + "pages/root/experimental_menu.py").read(), "already applied"
 
 
 imported = "from pt_miniscreen.pages.settings.wifi_join import JoinNetworkPage\n"
@@ -238,6 +247,8 @@ change("app.py", [(due, '''            shown = self.root.active_component if sel
                 self.start_screensaver_timer()  # look again later
                 return
 ''' + due)])
+for path, text in changed.items():
+    open(package + path, "w").write(text)
 open(package + "pages/settings/tailscale.py", "w").write(page)
 
 # An animated picture, drawn here: Tailscale's nine dots, the ones of its sign lighting up one after another.

@@ -17,6 +17,11 @@ for p in pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,common,co
   compgen -G "$work/orig/${p}_*.deb" > /dev/null || stop "$p is not in $work/orig. Do the download step in INSTALL.md first."
 done
 
+for p in pi-topd pt-miniscreen further-link python3-pitop-{battery,cli,common,core,display,keyboard,miniscreen,pma,system}; do
+  files=("$work/orig/${p}"_*.deb)
+  [ ${#files[@]} -eq 1 ] || stop "there are ${#files[@]} versions of $p in $work/orig. Delete the old ones and run this again."
+done
+
 echo "== Getting what our scripts need"
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends python3-pil  # a fresh Lite system lacks it; menu-bluetooth-page.py draws an icon
@@ -42,13 +47,6 @@ sudo install -D -m 644 bluetooth-audio.conf /etc/systemd/system/bluetooth.servic
 sudo install -D -m 644 bluealsa-aplay-buffer.conf /etc/systemd/system/bluealsa-aplay.service.d/buffer.conf
 sudo systemctl daemon-reload
 sudo systemctl enable pitop-bt-sound
-
-# pi-topd adds a line to config.txt and can remove an empty "[all]" heading after it. Put it back, so that lines added later count.
-sleep 10
-config=/boot/firmware/config.txt
-if [ "$(grep -E '^\[' "$config" | tail -n 1)" != "[all]" ]; then
-  echo "[all]" | sudo tee -a "$config" > /dev/null
-fi
 
 echo
 echo "Done. Restart with: sudo reboot"

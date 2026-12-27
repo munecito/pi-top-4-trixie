@@ -34,6 +34,7 @@ class TemperaturePage(Component):
 
 menu = pages + "root/system_menu.py"
 s = open(menu).read()
+assert "TemperaturePage" not in s, "already applied"
 for old, new in [
     ("from pt_miniscreen.utils import get_image_file_path\n",
      "from pt_miniscreen.pages.system.temperature import TemperaturePage\n"
@@ -42,8 +43,7 @@ for old, new in [
 ]:
     assert s.count(old) == 1, (old, s.count(old))
     s = s.replace(old, new)
-open(pages + "system/temperature.py", "w", encoding="utf-8").write(page)
-open(menu, "w").write(s)
+menu_text = s
 
 # The same temperature on the main screen, on its own line between the battery and the IP address.
 overview = pages + "root/overview.py"
@@ -70,4 +70,7 @@ for old, new in [
 ]:
     assert s.count(old) == 1, (old, s.count(old))
     s = s.replace(old, new)
+# Written only now, when both files could be changed.
+open(pages + "system/temperature.py", "w", encoding="utf-8").write(page)
+open(menu, "w").write(menu_text)
 open(overview, "w").write(s)

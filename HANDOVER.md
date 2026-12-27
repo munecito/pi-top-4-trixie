@@ -1,6 +1,6 @@
 # Technical notes: pi-top [4] on Trixie
 
-State on 27 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
+State on 28 December 2026. Goal: the pi-top [4] fully working on Raspberry Pi OS Trixie, 64-bit Lite.
 
 ## Decisions
 
@@ -31,7 +31,8 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
 
 ## pi-top's software on Trixie
 
-- pi-top's Bookworm store is added at low priority (100), so it does not replace Trixie's packages: `/etc/apt/sources.list.d/pi-top.sources`,
+- pi-top's Bookworm store is added at priority 50, so it replaces neither Trixie's packages nor our changed copies (the test device still
+  has 100): `/etc/apt/sources.list.d/pi-top.sources`,
   `/etc/apt/preferences.d/pi-top`, key in `/etc/apt/keyrings/pi-top.asc`. The store has no `trixie` ("404 not found").
 - The packages refuse to install only because of upper version limits: `python3-pyee` (< 10), `python3-zmq` (< 25), `python3-numpy` (< 2.0).
   `arping` clashes with Trixie's `iputils-arping`, and `python3-rpi.gpio` with `python3-rpi-lgpio`.
@@ -43,8 +44,8 @@ on/off item. LED Flashing and Distance start and stop without the kit's parts.
   could use the screen ("GPIO not allocated"). `trixie/screen-pin-fix.py` holds it only during each write. Releasing the pin failed once
   ("GPIO busy") and stopped the screensaver's animation; the script now logs that and carries on. The cause is not known.
 - Programs that use the screen need a working folder where they can write (`lgpio` makes a small file there).
-- `pi-topd` adds `dtoverlay=spi1-1cs` to `config.txt` for the small screen. When it did, it removed the last, empty `[all]` heading, so lines
-  added later at the end would count only for a Pi 5. Put `[all]` back by hand and check it on each new install.
+- `pi-topd` adds `dtoverlay=spi1-1cs` to `config.txt` for the small screen. Its reader dropped the last, empty `[all]` heading when saving, so
+  lines added later at the end would count only for a Pi 5. `trixie/config-fix.py` corrects it.
 - `pi-top devices` needs a real terminal: use `ssh -t`.
 - The built-in speaker is the card `Headphones` (`aplay -D plughw:CARD=Headphones`).
 - **The menu's lock file:** if the menu stops with "Permission denied" on `/tmp/.com.pi-top.sdk.miniscreen.lock` (a test run as another user
@@ -58,6 +59,31 @@ GitHub had released [pt-miniscreen 7.14.0-1](https://github.com/pi-top/pi-top-4-
 [pi-topd 5.8.2-1](https://github.com/pi-top/pi-topd/releases) (16 November); the Python SDK was at 0.35.0 in the store and
 [0.36.1](https://github.com/pi-top/pi-top-Python-SDK/releases) on GitHub. "Check update" only looks at the store, so it does not report
 these. None of them has been tried here; the fixes in this repository are made for the store's versions.
+
+## Code review fixes (28 December 2026)
+
+In the scripts, **not yet installed on the test device**, which still runs the earlier ones and has the store at priority 100.
+
+- Store priority 50, so apt cannot replace the changed packages with newer ones. With it, apt's "Candidate" stays the installed
+  version, so `pitop-update-check` now asks `apt-cache madison`, and a new download needs `package/bookworm` (`INSTALL.md`).
+- A switch whose state cannot be read shows "unknown" and stays usable (`menu-action-page-fix.py`); a slow refresh no longer replaces
+  "processing".
+- Tailscale page: keeps waiting for the phone while the screensaver is on, stops when the page is left.
+- Join network: nothing of a network's name is written into the profile as text; a refused profile is deleted; nmcli errors say
+  "Search failed"; a second Wi-Fi adapter counts as the hotspot only if it is one.
+- Devices: only phones stay paired after "Pair phone" (other new devices are removed, a tablet too); the found list scrolls past 5;
+  "Forget all?" starts on No and no longer blocks the buttons; the menu and the sound watcher take turns; earphones that do not get
+  ready are tried 3 times; pairing waits for the device instead of fixed times.
+- `config-fix.py` corrects `pi-topd`'s reading of `config.txt` (pi-top's issue 224); the installer no longer puts `[all]` back.
+- The installer and `relax.sh` stop if `orig` holds two versions of a package.
+- Update check: no LOOK FIRST for a systemd point release or a new `raspi-config`; `wpasupplicant` and `firmware-brcm80211` are
+  watched. The update page's answer uses the smaller font.
+- The menu scripts refuse to run twice (except `menu-update-check-page.py`, which may), and the Tailscale one changes all or nothing.
+
+**Tested:** `update-check-test.py`; on the PC with pretend parts: the Wi-Fi and Bluetooth helpers and `config-fix.py`. On the test
+device, on a temporary copy: `relax.sh` built all packages, second runs changed nothing, the real `config.txt` came back unchanged, and
+the new menu was driven with pretend answers (Devices, unknown state, Forget, Tailscale, update font). **Not tried:** pairing a real
+phone or earphones, joining a real network with the new helper, the whole `install.sh`.
 
 ## pi-top's menu
 
@@ -114,6 +140,7 @@ radio stays the same.
   (`trixie/bluealsa-aplay-buffer.conf`, install as `/etc/systemd/system/bluealsa-aplay.service.d/buffer.conf`) helps a little. So the last one
   to connect wins: a phone disconnects the earphones and the other way round.
 - "Pair phone" first drops old, unconnected phone entries, even if it is pressed by mistake.
+- A tablet that says it is a computer is not kept by "Pair phone".
 - Some earbuds offer both directions and a plain connect picks the wrong one: use
   `busctl call org.bluez <device> org.bluez.Device1 ConnectProfile s 0000110b-0000-1000-8000-00805f9b34fb`.
 - A mouse pairs, but there is no pointer without a desktop. A keyboard is not tested. A phone and earbuds reconnected by

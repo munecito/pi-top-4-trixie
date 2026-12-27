@@ -32,6 +32,7 @@ class WifiPowerTogglePage(ActionPage):
 
 menu = pages + "root/settings_menu.py"
 s = open(menu).read()
+assert "WifiPowerTogglePage" not in s, "already applied"
 for old, new in [
     ("from pt_miniscreen.utils import get_image_file_path\n",
      "from pt_miniscreen.pages.settings.wifi_power_toggle import WifiPowerTogglePage\n"
