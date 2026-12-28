@@ -6,18 +6,30 @@
 #              input, never from the command line; without one it uses the saved network, or joins an open one.
 #              If it fails, the network that was connected before comes back.
 #   forget HEX removes a saved network, but not the connected one.
+#   portal     for the connected network: is there a sign-in page (hotel, café)? If so, switches the hotspot on, so that a phone or
+#              computer can sign in through the pi-top.
+#   check      only says whether the internet is reached: "open", "portal" or "none".
+# The hotspot (wifi-ap-sta) is switched off while another network is joined and on again afterwards: the one radio has to move to
+# the new network's channel.
 import fcntl
+import http.client
 import json
 import os
+import shutil
 import signal
+import socket
 import subprocess
 import sys
+import time
 import uuid
 
 DEVICE = "wlan0"
 FOLDER = "/etc/NetworkManager/system-connections/"
 JOIN_SECONDS = 60
 LOCK = "/run/pitop-wifi.lock"
+HOTSPOT = "/usr/bin/wifi-ap-sta"
+CHECK_HOST, CHECK_PATH, CHECK_ANSWER = "nmcheck.gnome.org", "/check_network_status.txt", b"NetworkManager is online"
+CLOUDFLARE = "/etc/NetworkManager/conf.d/90-pt-miniscreen-cloudflare-dns.conf"  # written by the menu (menu-dns-fix.py)
 
 
 def nmcli(*command, timeout=30):
@@ -45,6 +57,93 @@ def hotspot_is_on():
             if value("802-11-wireless.mode", "connection", "show", fields[3]) == "ap":
                 return True
     return False
+
+
+def run_hotspot(action):
+    """"start", "stop" or "status" of pi-top's hotspot. Returns what it printed, or an empty text."""
+    if not os.path.exists(HOTSPOT):
+        return ""
+    try:
+        return subprocess.run([HOTSPOT, action], capture_output=True, text=True, errors="replace", timeout=60).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
+
+
+def hotspot_info():
+    """The running hotspot's name and password, or None."""
+    fields = dict(line.split(":", 1) for line in run_hotspot("status").splitlines() if ":" in line)
+    if fields.get("State", "").strip() != "active" or "Access Point Network SSID" not in fields:
+        return None
+    return {"name": fields["Access Point Network SSID"].strip(),
+            "password": fields.get("Access Point Wi-Fi Password", "").strip()}
+
+
+def web_answer():
+    """Fetches the test page over Wi-Fi (not over a cable). Returns the status and the start of the text."""
+    problem = OSError("no address")
+    for family, kind, protocol, _, address in socket.getaddrinfo(CHECK_HOST, 80, type=socket.SOCK_STREAM):
+        connection = http.client.HTTPConnection(CHECK_HOST, timeout=8)
+        try:
+            connection.sock = socket.socket(family, kind, protocol)
+            connection.sock.setsockopt(socket.SOL_SOCKET, getattr(socket, "SO_BINDTODEVICE", 25), DEVICE.encode())
+            connection.sock.settimeout(8)
+            connection.sock.connect(address)
+            connection.request("GET", CHECK_PATH, headers={"Cache-Control": "no-cache"})
+            answer = connection.getresponse()
+            return answer.status, answer.read(100)
+        except (OSError, http.client.HTTPException) as e:
+            problem = e
+        finally:
+            connection.close()
+    raise problem
+
+
+def internet():
+    """"open", "portal" (something else answers in the test page's place) or "none"."""
+    try:
+        status, text = web_answer()
+    except (OSError, http.client.HTTPException):
+        return "none"
+    return "open" if status == 200 and text.startswith(CHECK_ANSWER) else "portal"
+
+
+def settled_internet():
+    """Like internet(), but gives a network that was just joined a little time."""
+    for attempt in range(3):
+        found = internet()
+        if found != "none" or attempt == 2:
+            return found
+        time.sleep(3)
+
+
+def own_dns():
+    """Switches that can keep a sign-in page from appearing."""
+    found = ["Cloudflare DNS"] if os.path.exists(CLOUDFLARE) else []
+    if shutil.which("tailscale"):
+        try:
+            done = subprocess.run(["tailscale", "status", "--json"], capture_output=True, text=True, timeout=10)
+            if json.loads(done.stdout).get("BackendState") == "Running":
+                found.append("Tailscale")
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            pass
+    return found
+
+
+def signing_in(found, was_on=False):
+    """What the screen needs after a connection. Switches the hotspot on if it was on before, or if a sign-in page waits."""
+    if was_on or found == "portal":
+        if hotspot_info() is None:
+            run_hotspot("start")
+    answer = {"internet": found, "hotspot": hotspot_info()}
+    if found == "portal":
+        answer["dns"] = own_dns()
+    return answer
+
+
+def portal():
+    if not wifi_is_on():
+        return {"error": "off"}
+    return signing_in(internet())
 
 
 def active():
@@ -146,11 +245,26 @@ def connect(number):
 
 
 def join(code, password):
-    name = bytes.fromhex(code)
     if not wifi_is_on():
         return {"error": "off"}
-    if hotspot_is_on():
-        return {"error": "hotspot"}
+    was_on = hotspot_is_on()
+    if was_on:
+        if hotspot_info() is None:  # not pi-top's hotspot: leave it alone
+            return {"error": "hotspot"}
+        run_hotspot("stop")
+    answer = None
+    try:
+        answer = connect_to(code, password)
+        if "error" not in answer:
+            answer.update(signing_in(settled_internet(), was_on))
+    finally:
+        if was_on and (answer is None or "error" in answer):
+            run_hotspot("start")
+    return answer
+
+
+def connect_to(code, password):
+    name = bytes.fromhex(code)
     before = active()
     old = [number for number, ssid in saved().items() if ssid == name]
     new = None
@@ -199,7 +313,7 @@ def main():
     command, rest = sys.argv[1], sys.argv[2:]
     # One change at a time: during a join the earlier network is not "connected", and forgetting it would leave no way back.
     lock = open(LOCK, "w")
-    if command in ("join", "forget"):
+    if command in ("join", "forget", "portal"):
         fcntl.flock(lock, fcntl.LOCK_EX)
     if command == "scan":
         action = scan
@@ -208,6 +322,10 @@ def main():
         action = lambda: join(rest[0], password)
     elif command == "forget":
         action = lambda: forget(rest[0])
+    elif command == "portal":
+        action = portal
+    elif command == "check":
+        action = lambda: {"internet": internet()}
     else:
         sys.exit("unknown command")
     try:

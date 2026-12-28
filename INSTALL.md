@@ -93,7 +93,13 @@ The small screen should show pi-top's menu.
 
 **Experimental, and not a pi-top feature.** In the menu, go to **EXPERIMENTAL**, read past the warnings, then **Join network**. Up and down choose (hold to go faster), O accepts, X goes back or deletes
 the last character. A saved network offers **Join** or **Forget**; the one in use cannot be forgotten. The password stays visible while you type. If joining fails, the pi-top goes back to the network it was on. It does not
-cover hidden networks or ones that ask for a user name, and the hotspot must be off.
+cover hidden networks or ones that ask for a user name.
+
+With the hotspot installed, it is switched off while a network is joined and on again afterwards. On a network with a sign-in page
+(hotel, café) the screen then shows the hotspot's name and password: connect a phone or computer to it, open `neverssl.com` and sign
+in. The screen says **Signed in** when the pi-top is online. To get the screen again, choose the connected network in the list.
+Switch **Cloudflare DNS** and Tailscale off first, or the sign-in page may not appear. To see whether there is a sign-in page, the
+pi-top fetches a small test page from `nmcheck.gnome.org`. **The sign-in part has not been tried at a real sign-in page yet.**
 
 ## Checking for updates
 

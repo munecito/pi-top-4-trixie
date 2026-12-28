@@ -242,6 +242,18 @@ hotspot) was joined without being asked for a password.
 **Seen once, cause unknown:** about a minute after going from one network back to the other, the pi-top could not be reached from the PC for
 about 4 minutes, although it reported being connected. It could be reached again after Wi-Fi was switched off and on from the menu.
 
+### Sign-in pages (hotel, café)
+
+Written 28 December 2026, **not installed and not tried on the device or at a real sign-in page.** No monitor: a phone or computer
+connected to the pi-top's hotspot signs in, and the network accepts the pi-top.
+
+- `join` switches the hotspot off, joins, and switches it on again. A portal is found by fetching a test page from
+  `nmcheck.gnome.org` over `wlan0`; if something else answers, the hotspot is switched on and the screen shows its name, password and
+  "open neverssl.com", then "Signed in". Choosing the connected network in the list shows that screen again.
+- Tested on the PC with pretend parts only (helper and screen logic).
+- Could still fail: Cloudflare or Tailscale DNS (the screen says to switch them off), a 5 GHz radar channel (the hotspot cannot start;
+  joining on 2.4 GHz is not built), a network with several access points on different channels.
+
 ## Check update (experimental)
 
 EXPERIMENTAL section, "Check update", above Devices. Written, installed and tested on the test device on 27 December 2026.

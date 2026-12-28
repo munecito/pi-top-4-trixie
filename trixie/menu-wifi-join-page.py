@@ -1,6 +1,7 @@
 # Adds the "Join network" page to pi-top's menu: choose a network and enter its password with the four
 # buttons, or forget a saved one. The work is done by pitop-wifi (see pitop-wifi.py). menu-bluetooth-page.py, run after this,
 # puts the page in the EXPERIMENTAL section.
+# On a network with a sign-in page it shows the hotspot's name and password, so that a phone can sign in through the pi-top.
 # The menu always leaves a page on the X button, so a small addition to root.py lets a page of ours handle the buttons itself.
 import sys
 from PIL import Image, ImageDraw
@@ -62,6 +63,9 @@ class JoinScreen(Component):
         super().__init__(**kwargs, initial_state={"drawing": 0})
         self._lock = threading.RLock()
         self._hold = threading.Event()
+        self._left = threading.Event()  # set when the menu removes this page
+        self._hotspot = None
+        self._watch = 0  # counts the sign-in screens, so that only the newest one is watched
         self._networks = []
         self._row = 0
         self._network = None
@@ -74,6 +78,9 @@ class JoinScreen(Component):
         self._title = ""
         self._options, self._option = [], 0  # of a choice: pairs of a word and what it does
         self._search()
+
+    def cleanup(self):
+        self._left.set()
 
     def _redraw(self):
         self.state.update({"drawing": self.state["drawing"] + 1})
@@ -103,7 +110,11 @@ class JoinScreen(Component):
         if network is AGAIN:
             self._search()
         elif network["connected"]:
-            self._show("Connected now.\nTo forget it, join\nanother one first", "list")
+            self._network = network
+            self._busy = True
+            self._text, self._step = "Checking...", "wait"
+            self._redraw()
+            threading.Thread(target=self._looked, daemon=True).start()
         else:
             if self._network is None or self._network["id"] != network["id"]:
                 self._password = ""
@@ -117,6 +128,42 @@ class JoinScreen(Component):
                 self._join("")
             else:
                 self._ask()
+
+    def _looked(self):
+        """The connected network was chosen: is there a sign-in page to pass?"""
+        result = helper("portal")
+        with self._lock:
+            self._busy = False
+            if result.get("internet") == "portal":
+                self._portal(result)
+            else:
+                self._show("Connected now.\nTo forget it, join\nanother one first", "list")
+
+    def _portal(self, result):
+        self._hotspot = result.get("hotspot")
+        if not self._hotspot:
+            self._show("Sign-in needed,\nbut the hotspot\ndid not start", "list")
+        elif result.get("dns"):
+            self._show("Switch off first:\n" + "\n".join(result["dns"]) + "\nO to go on", "signin")
+        else:
+            self._sign_in()
+
+    def _sign_in(self):
+        self._step = "signin"
+        self._watch += 1
+        self._redraw()
+        threading.Thread(target=self._wait_for_sign_in, args=(self._watch,), daemon=True).start()
+
+    def _wait_for_sign_in(self, watch):
+        """Looks every few seconds whether the sign-in page has been passed."""
+        while not self._left.wait(5):  # also while the screensaver covers the page
+            result = helper("check")
+            with self._lock:
+                if self._step != "signin" or watch != self._watch:
+                    return
+                if result.get("internet") == "open":
+                    self._show("Signed in!\nThe pi-top is\nonline", None)
+                    return
 
     def _offer(self, title, options):
         self._title, self._options, self._option = title, options, 0
@@ -160,7 +207,15 @@ class JoinScreen(Component):
             self._busy = False
             if "error" not in result:
                 self._password = ""
-                self._show("Connected!\n" + self._network["name"][:COLUMNS] + "\n" + result["address"], None)
+                if result.get("internet") == "portal":
+                    self._portal(result)
+                    return
+                text = "Connected!\n" + self._network["name"][:COLUMNS] + "\n" + result["address"]
+                if result.get("internet") == "none":
+                    text += "\nNo internet yet"
+                elif result.get("hotspot"):
+                    text += "\nHotspot on"
+                self._show(text, None)
                 return
             text = PROBLEMS.get(result["error"], "Could not join")
             if "back" in result:
@@ -254,7 +309,9 @@ class JoinScreen(Component):
         return False
 
     def _leave_message(self):
-        if self._next == "password":
+        if self._next == "signin":
+            self._sign_in()
+        elif self._next == "password":
             self._ask()
         elif self._next == "search":
             self._search()
@@ -277,6 +334,8 @@ class JoinScreen(Component):
             self._draw_choice(draw, small, image.width)
         elif self._step == "password":
             self._draw_password(draw, small, image.width)
+        elif self._step == "signin":
+            self._draw_sign_in(draw, small, image.width)
         else:
             lines = self._text.split("\n")
             top = (image.height - 12 * len(lines)) // 2
@@ -309,6 +368,12 @@ class JoinScreen(Component):
             draw.text((4, 19 + 14 * i), word, font=font, fill=0 if chosen else 1)
         draw.text((1, 50), "O choose", font=font, fill=1)
         draw.text((width - 1 - draw.textlength("X back", font=font), 50), "X back", font=font, fill=1)
+
+    def _draw_sign_in(self, draw, font, width):
+        lines = ["Sign in on a phone:", self._hotspot["name"][:COLUMNS], "pw " + self._hotspot["password"], "open neverssl.com"]
+        for i, line in enumerate(lines):
+            draw.text((1, 12 * i), line, font=font, fill=1)
+        draw.text((width - 1 - draw.textlength("X leave", font=font), 52), "X leave", font=font, fill=1)
 
     def _draw_password(self, draw, font, width):
         draw.text((1, 0), self._network["name"][:COLUMNS], font=font, fill=1)
