@@ -241,16 +241,20 @@ hotspot) was joined without being asked for a password.
 
 **Seen once, cause unknown:** about a minute after going from one network back to the other, the pi-top could not be reached from the PC for
 about 4 minutes, although it reported being connected. It could be reached again after Wi-Fi was switched off and on from the menu.
+**Seen again on 28 December 2026**, right after `wifi-ap-sta stop` (2 seconds after the hotspot had come on): "connected", but no data for 28
+minutes, until Wi-Fi was switched off and on. Five more stops the same day were fine. The cause is still unknown.
 
 ### Sign-in pages (hotel, café)
 
-Written 28 December 2026, **not installed and not tried on the device or at a real sign-in page.** No monitor: a phone or computer
+Written and installed on the test device on 28 December 2026. **Not tried at a real sign-in page.** No monitor: a phone or computer
 connected to the pi-top's hotspot signs in, and the network accepts the pi-top.
 
 - `join` switches the hotspot off, joins, and switches it on again. A portal is found by fetching a test page from
   `nmcheck.gnome.org` over `wlan0`; if something else answers, the hotspot is switched on and the screen shows its name, password and
   "open neverssl.com", then "Signed in". Choosing the connected network in the list shows that screen again.
-- Tested on the PC with pretend parts only (helper and screen logic).
+- **Tested on the device, by code:** joining with the hotspot on (16 s, hotspot on again by itself); a wrong password with the hotspot on (back on the
+  earlier network, hotspot on again); a pretend sign-in page (another page in place of the check's address: seen, hotspot on by itself, and "open"
+  once it was gone); the page's screens and buttons in a copy of the menu. Not tested: a phone signing in through it.
 - Could still fail: Cloudflare or Tailscale DNS (the screen says to switch them off), a 5 GHz radar channel (the hotspot cannot start;
   joining on 2.4 GHz is not built), a network with several access points on different channels.
 

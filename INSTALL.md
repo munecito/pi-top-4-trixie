@@ -99,7 +99,11 @@ With the hotspot installed, it is switched off while a network is joined and on 
 (hotel, café) the screen then shows the hotspot's name and password: connect a phone or computer to it, open `neverssl.com` and sign
 in. The screen says **Signed in** when the pi-top is online. To get the screen again, choose the connected network in the list.
 Switch **Cloudflare DNS** and Tailscale off first, or the sign-in page may not appear. To see whether there is a sign-in page, the
-pi-top fetches a small test page from `nmcheck.gnome.org`. **The sign-in part has not been tried at a real sign-in page yet.**
+pi-top fetches a small test page from `nmcheck.gnome.org`. **The sign-in part has not been tried at a real sign-in page yet,**
+only with a pretend one.
+
+If the small screen shows an address but nothing can reach the pi-top, switch Wi-Fi off and on in the menu. This happened twice here, once right
+after the hotspot was switched off; the cause is not known.
 
 ## Checking for updates
 
