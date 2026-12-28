@@ -254,7 +254,10 @@ connected to the pi-top's hotspot signs in, and the network accepts the pi-top.
   "open neverssl.com", then "Signed in". Choosing the connected network in the list shows that screen again.
 - **Tested on the device, by code:** joining with the hotspot on (16 s, hotspot on again by itself); a wrong password with the hotspot on (back on the
   earlier network, hotspot on again); a pretend sign-in page (another page in place of the check's address: seen, hotspot on by itself, and "open"
-  once it was gone); the page's screens and buttons in a copy of the menu. Not tested: a phone signing in through it.
+  once it was gone); the page's screens and buttons in a copy of the menu.
+- **Tested by hand on the screen, no need to repeat** (28 December 2026, pretend sign-in page): with the hotspot on, joined another network; a phone
+  on the hotspot, mobile data off, opened `neverssl.com`; the screen changed by itself to "Signed in!"; then back to the first network, and the
+  hotspot came on again.
 - Could still fail: Cloudflare or Tailscale DNS (the screen says to switch them off), a 5 GHz radar channel (the hotspot cannot start;
   joining on 2.4 GHz is not built), a network with several access points on different channels.
 
