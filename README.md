@@ -25,6 +25,7 @@ So on Christmas Day, still under the effects of far too much festive food, we we
 *This project is fuelled by reheated Christmas Eve food and antacid.*
 
 The longer version, with photos and a short video: [the Christmas story](docs/story.md) ([original on the pi-top forum](https://forum.pi-top.com/t/a-christmas-experiment-pi-top-4-on-raspberry-pi-os-trixie/2855/4)).
+pi-top's CEO answered it: [the answer](docs/story.md#pi-top-answered) ([original on the pi-top forum](https://forum.pi-top.com/t/a-christmas-experiment-pi-top-4-on-raspberry-pi-os-trixie/2855/5)).
 What it became next, a backup box: [the show and tell post](docs/show-and-tell.md) ([original in Little Backup Box's discussions](https://github.com/outdoorbits/little-backup-box/discussions/429)).
 
 ## Our hardware

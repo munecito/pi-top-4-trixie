@@ -88,3 +88,14 @@ And pi-top, if you are reading: **I really hope something is in the works for ne
 ***Same pi-top \[4\], after we made friends. That wink means "go to bed". The skull has not forgiven anyone.***
 
 Thanks for reading. I am going to sleep now. Probably. 😄
+
+---
+
+## pi-top answered
+
+On 1 January 2027 Stanley, the CEO of pi-top, [answered on the forum](https://forum.pi-top.com/t/a-christmas-experiment-pi-top-4-on-raspberry-pi-os-trixie/2855/5):
+
+> Thank you for the very kind words, and we love you too!
+
+The rest in our words: it is exciting to see somebody do fun things with pi-top's hardware. pi-top is thinking about a Gen 5, but technology
+and AI are changing so fast that it is not ready to commit to one yet. And a happy New Year.
