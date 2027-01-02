@@ -95,7 +95,6 @@ Thanks for reading. I am going to sleep now. Probably. 😄
 
 On 1 January 2027 Stanley, the CEO of pi-top, [answered on the forum](https://forum.pi-top.com/t/a-christmas-experiment-pi-top-4-on-raspberry-pi-os-trixie/2855/5):
 
-> Thank you for the very kind words, and we love you too!
-
-The rest in our words: it is exciting to see somebody do fun things with pi-top's hardware. pi-top is thinking about a Gen 5, but technology
-and AI are changing so fast that it is not ready to commit to one yet. And a happy New Year.
+> Hi [munecito]! I’m Stanley, the CEO of pi-top. Thank you for the very kind words, and we love you too! It is very exciting to me when I see someone doing such fun and interesting things with our hardware. Yes, we are considering what comes next for a Gen 5, but with the rapid rate of change in technology and AI development, we are not yet ready to pull the trigger.
+>
+> Wishing you a very happy New Year!
